@@ -160,7 +160,7 @@ jacocoTestCoverageVerification {
     violationRules {
         rule {
             limit {
-                minimum = 0.0 // Минимальное покрытие тестами 10%
+                minimum = 0.14 // Минимальное покрытие тестами 10%
             }
         }
     }
