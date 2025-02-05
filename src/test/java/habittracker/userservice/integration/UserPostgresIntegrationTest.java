@@ -55,7 +55,7 @@ class UserPostgresIntegrationTest {
 
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
+        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
