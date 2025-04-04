@@ -33,15 +33,16 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         // Доступ к страницам администратора и модератора
                         .requestMatchers("/admin/**").hasRole("ADMIN") // Доступ только для администраторов
-                        .requestMatchers("/actuator/**").permitAll()
+                        .requestMatchers("/actuator/**", "/habits_by_user").permitAll()
                         .requestMatchers("/api/habit-integration/**").permitAll()
                         .requestMatchers("/moderator/**").hasRole("MODERATOR") // Доступ только для модераторов
                         // Доступ к API для обновления профиля (доступен для всех аутентифицированных пользователей)
                         .requestMatchers("/profile/update").authenticated() // Аутентифицированные пользователи
                                                                               // могут обновлять профиль
                         // Доступ к восстановлению пароля (открыт для всех)
-                        .requestMatchers("/auth/forgot-password", "/auth/reset-password", "/auth/new-user").permitAll()
-                        // Восстановление пароля доступно без авторизации
+                        .requestMatchers("/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
+                        // Доступ к регистрации нового пользователя (открыт для всех)
+                        .requestMatchers("/api/auth/register").permitAll()
                         // Ограничение доступа к ресурсам пользователей
                         .requestMatchers("/profile/**").hasRole("USER") // Доступ для обычных пользователей
                         // Любой другой запрос требует аутентификации

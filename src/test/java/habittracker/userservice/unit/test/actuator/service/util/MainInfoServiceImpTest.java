@@ -103,17 +103,16 @@ class MainInfoServiceImpTest {
         verify(mainInfoRepository).deleteAll(oldData);
     }
 
-//    падает, пока есть баг в классе MainInfoServiceImp (отсутсвует проверка на пустой список при удалении)
-//    @Test
-//    void deleteInfoShouldNotDeleteIfNoData() {
-//        // Подготовка
-//        ReflectionTestUtils.setField(mainInfoService, "seconds", 100L);
-//        when(mainInfoRepository.findAllWithCreatedAtBefore(any())).thenReturn(List.of());
-//
-//        // Действие
-//        mainInfoService.deleteInfo();
-//
-//        // Проверка
-//        verify(mainInfoRepository, never()).deleteAll(any());
-//    }
+    @Test
+    void deleteInfoShouldNotDeleteIfNoData() {
+        // Подготовка
+        ReflectionTestUtils.setField(mainInfoService, "seconds", 100L);
+        when(mainInfoRepository.findAllWithCreatedAtBefore(any())).thenReturn(List.of());
+
+        // Действие
+        mainInfoService.deleteInfo();
+
+        // Проверка
+        verify(mainInfoRepository, never()).deleteAll(any());
+    }
 }

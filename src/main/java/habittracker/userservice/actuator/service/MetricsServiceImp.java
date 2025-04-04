@@ -43,6 +43,8 @@ public class MetricsServiceImp implements ActuatorService<Metrics> {
             fixedRateString = "300_000")
     public void deleteInfo() {
         List<Metrics> metricsList = getInfo(this.seconds);
-        metricsRepository.deleteAll(metricsList);
+        if (!metricsList.isEmpty()) {
+            metricsRepository.deleteAll(metricsList);
+        }
     }
 }

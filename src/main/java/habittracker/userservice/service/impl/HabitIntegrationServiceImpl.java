@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -68,7 +69,10 @@ public class HabitIntegrationServiceImpl implements HabitIntegrationService {
     @Override
     public List<HabitDto> getAllHabits() {
         ResponseEntity<List<HabitDto>> allHabits = userFeignClient.getAllHabits();
-        return allHabits.getBody();
+        if (allHabits == null) {
+            return Collections.emptyList();
+        }
+        return allHabits.getBody() != null ? allHabits.getBody() : Collections.emptyList();
     }
 
     @Override

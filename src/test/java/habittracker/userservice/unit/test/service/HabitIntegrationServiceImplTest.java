@@ -179,15 +179,13 @@ class HabitIntegrationServiceImplTest {
         assertThat(result).isNull();
     }
 
-//    баг: тест падает:
-//    нужно добавьте обработку null в HabitIntegrationServiceImpl в getAllHabits()
-//    @Test
-//    void getAllHabitsShouldReturnEmptyListWhenResponseNull() {
-//        when(userFeignClient.getAllHabits())
-//                .thenReturn(ResponseEntity.ok(null));
-//
-//        List<HabitDto> result = habitIntegrationService.getAllHabits();
-//
-//        assertThat(result).isEmpty();
-//    }
+    @Test
+    void getAllHabitsShouldReturnEmptyListWhenResponseNull() {
+        when(userFeignClient.getAllHabits())
+                .thenReturn(ResponseEntity.ok(null));
+
+        List<HabitDto> result = habitIntegrationService.getAllHabits();
+
+        assertThat(result).isEmpty();
+    }
 }

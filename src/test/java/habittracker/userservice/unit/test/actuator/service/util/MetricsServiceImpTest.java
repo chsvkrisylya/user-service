@@ -99,14 +99,13 @@ class MetricsServiceImpTest {
         verify(metricsRepository).deleteAll(List.of(metric));
     }
 
-//    падает, пока есть баг в классе MetricsServiceImp (отсутсвует проверка на пустой список при удалении)
-//    @Test
-//    void deleteInfoShouldNotDeleteWhenNoData() {
-//        when(metricsRepository.findAllWithCreatedAtBefore(any()))
-//                .thenReturn(List.of());
-//
-//        metricsService.deleteInfo();
-//
-//        verify(metricsRepository, never()).deleteAll(any());
-//    }
+    @Test
+    void deleteInfoShouldNotDeleteWhenNoData() {
+        when(metricsRepository.findAllWithCreatedAtBefore(any()))
+                .thenReturn(List.of());
+
+        metricsService.deleteInfo();
+
+        verify(metricsRepository, never()).deleteAll(any());
+    }
 }
