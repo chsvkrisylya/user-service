@@ -40,7 +40,7 @@ public class SecurityConfig {
                         .requestMatchers("/profile/update").authenticated() // Аутентифицированные пользователи
                                                                               // могут обновлять профиль
                         // Доступ к восстановлению пароля (открыт для всех)
-                        .requestMatchers("/auth/forgot-password", "/auth/reset-password").permitAll()
+                        .requestMatchers("/auth/forgot-password", "/auth/reset-password", "/auth/new-user").permitAll()
                         // Восстановление пароля доступно без авторизации
                         // Ограничение доступа к ресурсам пользователей
                         .requestMatchers("/profile/**").hasRole("USER") // Доступ для обычных пользователей

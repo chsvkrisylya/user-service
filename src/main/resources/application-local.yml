@@ -39,10 +39,14 @@ logging:
   level:
     org.apache.kafka: OFF
     org.springframework.kafka: OFF
+    org.springframework.security: DEBUG
 # AWS S3 Configuration
+avatar:
+  directory: /tmp/avatars  # Для теста UserControllerIntegrationTest в user-service
 aws:
   s3:
-    bucket: your_bucket_name
+    bucket: your-test-bucket
+
 
 # JWT Configuration
 jwt:
@@ -94,3 +98,4 @@ delete:
     rate: 300_000
   before:
     seconds: 300
+

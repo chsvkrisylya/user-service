@@ -7,7 +7,6 @@ import habittracker.userservice.actuator.entity.MainInfo;
 import habittracker.userservice.actuator.repository.MainInfoRepository;
 import habittracker.userservice.actuator.service.MainInfoServiceImp;
 import io.github.cdimascio.dotenv.Dotenv;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,8 +30,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -44,7 +42,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(classes = UserServiceApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@ActiveProfiles("dev")
+@ActiveProfiles("local")
 @Testcontainers
 public class ActuatorMainInfoServiceImpIntegrationTest {
 
@@ -76,11 +74,11 @@ public class ActuatorMainInfoServiceImpIntegrationTest {
 
     @BeforeAll // подгружаем переменную среду перед каждым тестом
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
-                .filename(".env.dev")
+                .filename(".env.local")
                 .load();
 
         dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
@@ -154,8 +152,7 @@ public class ActuatorMainInfoServiceImpIntegrationTest {
 
         // Assert
         verify(mainInfoRepository).findAllWithCreatedAtBefore(any(LocalDateTime.class));
-        assertNotNull(result);
-        Assertions.assertEquals(0, result.size());
+        assertThat(result).isEmpty();
     }
 
     @Test
@@ -189,7 +186,9 @@ public class ActuatorMainInfoServiceImpIntegrationTest {
     @DisplayName("Integration MainInfoServiceImpl Actuator test: .deleteInfo() without seconds property")
     void deleteBeforeSecondsPropertyTest() {
         System.out.println("Value of seconds: " + seconds);
-        assertTrue(seconds >= 0);
-        Assertions.assertEquals(300, seconds);
+        assertThat(seconds)
+                .isGreaterThanOrEqualTo(0)
+                .isEqualTo(300)
+                .isInstanceOf(Long.class);
     }
 }

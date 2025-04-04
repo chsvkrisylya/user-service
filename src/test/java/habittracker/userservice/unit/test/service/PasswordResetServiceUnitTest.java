@@ -16,8 +16,8 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.never;
@@ -65,9 +65,9 @@ class PasswordResetServiceUnitTest {
         String email = "nonexistent@example.com";
         when(userRepository.findByEmailWithRoles(email)).thenReturn(Optional.empty());
 
-        RuntimeException exception
-                = assertThrows(RuntimeException.class, () -> passwordResetService.forgotPassword(email));
-        assertEquals("User with this email doesn't exist", exception.getMessage());
+        assertThatThrownBy(() -> passwordResetService.forgotPassword(email))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("User with this email doesn't exist");
     }
 
     @Test
@@ -95,7 +95,7 @@ class PasswordResetServiceUnitTest {
 
         verify(passwordEncoder, times(1)).encode("newPassword");
         verify(userRepository, times(1)).save(user);
-        assertEquals("encodedNewPassword", user.getPassword());
+        assertThat(user.getPassword()).isEqualTo("encodedNewPassword");
     }
 
     @Test
@@ -103,9 +103,9 @@ class PasswordResetServiceUnitTest {
         String invalidToken = UUID.randomUUID().toString();
         when(passwordResetTokenRepository.findByToken(invalidToken)).thenReturn(Optional.empty());
 
-        RuntimeException exception = assertThrows(RuntimeException.class, ()
-                -> passwordResetService.resetPassword(invalidToken, "newPassword"));
-        assertEquals("Invalid token", exception.getMessage());
+        assertThatThrownBy(() -> passwordResetService.resetPassword(invalidToken, "newPassword"))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("Invalid token");
     }
 }
 

@@ -17,7 +17,7 @@ import java.security.Principal;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 class UserControllerUnitTest {
 
     @InjectMocks
@@ -51,7 +51,10 @@ class UserControllerUnitTest {
 
         ResponseEntity<String> response = userController.uploadAvatar(username, file, principal);
 
-        assertEquals("avatar uploaded", response.getBody());
+        assertThat(response)
+                .isNotNull()
+                .extracting(ResponseEntity::getBody)
+                .isEqualTo("avatar uploaded");
         verify(userService).uploadAvatar(username, file);
         verify(userActionLogService).logAction(1L, "avatar uploaded successfully");
     }
@@ -71,7 +74,10 @@ class UserControllerUnitTest {
 
         ResponseEntity<String> response = userController.updateProfile(name, address, principal);
 
-        assertEquals("User updated successfully", response.getBody());
+        assertThat(response)
+                .isNotNull()
+                .extracting(ResponseEntity::getBody)
+                .isEqualTo("User updated successfully");
         verify(userService).updateUser(name, address, 1L);
         verify(userActionLogService).logAction(1L, "profile updated successfully");
     }

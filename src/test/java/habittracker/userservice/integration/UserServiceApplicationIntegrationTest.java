@@ -17,7 +17,7 @@ import java.io.File;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 @SpringBootTest(classes = UserServiceApplication.class, webEnvironment = RANDOM_PORT)
-@ActiveProfiles("dev")
+@ActiveProfiles("local")
 @Testcontainers
 class UserServiceApplicationIntegrationTest {
 
@@ -48,11 +48,11 @@ class UserServiceApplicationIntegrationTest {
 
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
-                .filename(".env.dev")
+                .filename(".env.local")
                 .load();
 
         dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));

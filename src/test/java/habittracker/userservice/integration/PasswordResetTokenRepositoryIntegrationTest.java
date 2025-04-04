@@ -15,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -31,6 +32,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional
 class PasswordResetTokenRepositoryIntegrationTest {
+
+    static {
+        // Устанавливаем TCP-подключение к Docker
+        System.setProperty("DOCKER_HOST", "tcp://localhost:2375");
+        System.setProperty("testcontainers.docker.client.strategy",
+                "org.testcontainers.dockerclient.EnvironmentAndSystemPropertyClientProviderStrategy");
+        System.setProperty("org.slf4j.simpleLogger.defaultLogLevel", "debug"); // Включаем подробные логи
+
+        // Инициализация DockerClient
+        DockerClientFactory.instance().client();
+    }
 
     @Autowired
     private RoleRepository roleRepository;
@@ -56,11 +68,11 @@ class PasswordResetTokenRepositoryIntegrationTest {
 
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
-                .filename(".env.dev")
+                .filename(".env.local")
                 .load();
 
         dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));

@@ -29,6 +29,7 @@ import java.util.Map;
 public class AdminController {
     private final UserService userService;
     private final UserActionLogService userActionLogService;
+    private static final String USER = "User ";
 
     @Autowired
     public AdminController(UserService userService, UserActionLogService userActionLogService) {
@@ -69,7 +70,7 @@ public class AdminController {
     public ResponseEntity<String> deleteUser(@PathVariable long id, Principal principal) {
         userService.deleteUser(id);
         userActionLogService.logAction(userService.getUserByName(principal.getName()).getId(),
-                "User " + id + " deleted from users");
+                USER + id + " deleted from users");
         return ResponseEntity.ok("User deleted");
     }
 
@@ -83,7 +84,7 @@ public class AdminController {
     public ResponseEntity<String> blockUser(@PathVariable long id, Principal principal) {
         userService.banUser(id);
         userActionLogService.logAction(userService.getUserByName(principal.getName()).getId(),
-                "User " + id + " blocked");
+                USER + id + " blocked");
         return ResponseEntity.ok("User blocked");
     }
 
@@ -97,7 +98,7 @@ public class AdminController {
     public ResponseEntity<String> unblockUser(@PathVariable long id, Principal principal) {
         userService.unbanUser(id);
         userActionLogService.logAction(userService.getUserByName(principal.getName()).getId(),
-                "User " + id + " unblocked");
+                USER + id + " unblocked");
         return ResponseEntity.ok("User unblocked");
     }
 

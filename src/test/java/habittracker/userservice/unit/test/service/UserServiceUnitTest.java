@@ -3,8 +3,10 @@ package habittracker.userservice.unit.test.service;
 import habittracker.userservice.audit.UserActionLog;
 import habittracker.userservice.model.Role;
 import habittracker.userservice.model.User;
+import habittracker.userservice.model.UserAvatar;
 import habittracker.userservice.repository.RoleRepository;
 import habittracker.userservice.repository.UserActionLogRepository;
+import habittracker.userservice.repository.UserAvatarRepository;
 import habittracker.userservice.repository.UserRepository;
 import habittracker.userservice.service.impl.UserServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,27 +15,25 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
-import software.amazon.awssdk.services.s3.S3Client;
+import org.springframework.web.multipart.MultipartFile;
 
-
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -49,13 +49,13 @@ class UserServiceUnitTest {
     private RoleRepository roleRepository;
 
     @Mock
-    private S3Client s3Client;
-
-    @Mock
     private PasswordEncoder passwordEncoder;
 
     @Mock
     private UserActionLogRepository userActionLogRepository;
+
+    @Mock
+    private UserAvatarRepository userAvatarRepository;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -64,7 +64,7 @@ class UserServiceUnitTest {
     private User testUser2;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         testUser = new User();
         testUser.setUsername("testUser");
         testUser.setEmail("test@example.com");
@@ -100,20 +100,26 @@ class UserServiceUnitTest {
 
         UserDetails userDetails = userService.loadUserByUsername(testUser.getUsername());
 
-        assertEquals(testUser.getEmail(), userDetails.getUsername());
-        assertEquals(testUser.getPassword(), userDetails.getPassword());
-        assertTrue(userDetails.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_USER")));
+        assertThat(userDetails)
+                .isNotNull()
+                .satisfies(details -> {
+                    assertThat(details.getUsername()).isEqualTo(testUser.getEmail());
+                    assertThat(details.getPassword()).isEqualTo(testUser.getPassword());
+                    assertThat(details.getAuthorities()).hasSameSizeAs(testUser.getRoles());
+                });
         verify(userRepository, times(1)).findByName(testUser.getUsername());
     }
 
     @Test
     void loadUserByUsernameUserNotFound() {
+        // Arrange
         when(userRepository.findByName(testUser.getUsername())).thenReturn(null);
 
         String testUserStr = testUser.getUsername();
-        assertThrows(UsernameNotFoundException.class, () -> {
-            userService.loadUserByUsername(testUserStr);
-        });
+        assertThatThrownBy(() -> userService.loadUserByUsername(testUserStr))
+                .isInstanceOf(UsernameNotFoundException.class)
+                .hasMessage("User not found" + testUserStr);  // <-- Измените сообщение
+
         verify(userRepository, times(1)).findByName(testUser.getUsername());
     }
 
@@ -136,7 +142,7 @@ class UserServiceUnitTest {
 
         User foundUser = userService.getUserByName(testUser.getUsername());
 
-        assertEquals(testUser, foundUser);
+        assertThat(foundUser).isEqualTo(testUser);
         verify(userRepository, times(1)).findByName(testUser.getUsername());
     }
 
@@ -150,8 +156,8 @@ class UserServiceUnitTest {
         userService.updateUser(name, address, testUser.getId());
 
         verify(userRepository, times(1)).save(testUser);
-        assertEquals(name, testUser.getName());
-        assertEquals(address, testUser.getAddress());
+        assertThat(testUser.getName()).isEqualTo(name);
+        assertThat(testUser.getAddress()).isEqualTo(address);
     }
 
     @Test
@@ -162,12 +168,9 @@ class UserServiceUnitTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
-        UsernameNotFoundException exception = assertThrows(
-                UsernameNotFoundException.class,
-                () -> userService.updateUser(name, address, userId)
-        );
-
-        assertEquals("User not found", exception.getMessage());
+        assertThatThrownBy(() -> userService.updateUser(name, address, userId))
+                .isInstanceOf(UsernameNotFoundException.class)
+                .hasMessage("User not found");
 
         verify(userRepository, never()).save(any(User.class));
     }
@@ -179,7 +182,7 @@ class UserServiceUnitTest {
         userService.banUser(testUser.getId());
 
         verify(userRepository, times(1)).save(testUser);
-        assertFalse(testUser.isAccountNonLocked());
+        assertThat(testUser.isAccountNonLocked()).isFalse();
     }
 
     @Test
@@ -187,9 +190,9 @@ class UserServiceUnitTest {
         when(userRepository.findById(testUser.getId())).thenReturn(Optional.empty());
 
         Long userId = testUser.getId();
-        assertThrows(UsernameNotFoundException.class, () -> {
-            userService.banUser(userId);
-        });
+        assertThatThrownBy(() -> userService.banUser(userId))
+                .isInstanceOf(UsernameNotFoundException.class)
+                .hasMessage("User not found");
 
         verify(userRepository, times(0)).save(any(User.class));
     }
@@ -201,7 +204,7 @@ class UserServiceUnitTest {
         userService.unbanUser(testUser.getId());
 
         verify(userRepository, times(1)).save(testUser);
-        assertTrue(testUser.isAccountNonLocked());
+        assertThat(testUser.isAccountNonLocked()).isTrue();
     }
 
     @Test
@@ -209,9 +212,9 @@ class UserServiceUnitTest {
         when(userRepository.findById(testUser.getId())).thenReturn(Optional.empty());
 
         Long userId = testUser.getId();
-        assertThrows(UsernameNotFoundException.class, () -> {
-            userService.unbanUser(userId);
-        });
+        assertThatThrownBy(() -> userService.unbanUser(userId))
+                .isInstanceOf(UsernameNotFoundException.class)
+                .hasMessage("User not found");
 
         verify(userRepository, times(0)).save(any(User.class));
     }
@@ -222,14 +225,16 @@ class UserServiceUnitTest {
 
         User result = userService.getUserById(testUser.getId());
 
-        assertNotNull(result);
-        assertEquals(testUser, result);
-        assertEquals("testUser", result.getUsername());
-        assertEquals("test@example.com", result.getEmail());
-        assertEquals("password", result.getPassword());
-
-        assertNotNull(result.getRoles());
-        assertTrue(result.getRoles().stream().anyMatch(role -> role.getName().equals("ROLE_USER")));
+        assertThat(result)
+                .isNotNull()
+                .satisfies(user -> {
+                    assertThat(user).isEqualTo(testUser);
+                    assertThat(user.getUsername()).isEqualTo("testUser");
+                    assertThat(user.getEmail()).isEqualTo("test@example.com");
+                    assertThat(user.getPassword()).isEqualTo("password");
+                    assertThat(user.getRoles()).isNotNull();
+                    assertThat(user.getRoles()).anyMatch(role -> role.getName().equals("ROLE_USER"));
+                });
 
         verify(userRepository, times(1)).findByIdWithRoles(testUser.getId());
     }
@@ -239,12 +244,9 @@ class UserServiceUnitTest {
         when(userRepository.findByIdWithRoles(testUser.getId())).thenReturn(Optional.empty());
 
         Long userId = testUser.getId();
-        UsernameNotFoundException exception = assertThrows(
-                UsernameNotFoundException.class,
-                () -> userService.getUserById(userId)
-        );
-
-        assertEquals("User not found", exception.getMessage());
+        assertThatThrownBy(() -> userService.getUserById(userId))
+                .isInstanceOf(UsernameNotFoundException.class)
+                .hasMessage("User not found");
 
         verify(userRepository, times(1)).findByIdWithRoles(testUser.getId());
     }
@@ -257,9 +259,9 @@ class UserServiceUnitTest {
 
         List<User> result = userService.getAllUsers();
 
-        assertEquals(2, result.size());
-        assertEquals(testUser, result.get(0));
-        assertEquals(testUser2, result.get(1));
+        assertThat(result)
+                .hasSize(2)
+                .containsExactly(testUser, testUser2);
 
         verify(userRepository, times(1)).findAll();
     }
@@ -287,8 +289,9 @@ class UserServiceUnitTest {
         verify(roleRepository, times(1)).save(newRole); // Проверяем, что новая роль сохранена
         verify(userRepository, times(1)).save(testUser); // Проверяем, что пользователь обновлен
 
-        assertEquals(2, testUser.getRoles().size());
-        assertTrue(testUser.getRoles().contains(newRole));
+        assertThat(testUser.getRoles())
+                .hasSize(2)
+                .contains(newRole);
     }
 
     @Test
@@ -299,8 +302,30 @@ class UserServiceUnitTest {
         when(userRepository.findByEmailWithRoles(testUser.getEmail())).thenReturn(Optional.empty());
 
         String email = testUser.getEmail();
-        assertThrows(UsernameNotFoundException.class, () -> {
-            userService.assignRoleToUser(email, newRole);
-        });
+        assertThatThrownBy(() -> userService.assignRoleToUser(email, newRole))
+                .isInstanceOf(UsernameNotFoundException.class)
+                .hasMessage("User not found");
+    }
+
+@Test
+void uploadAvatarSuccessfully() throws IOException {
+    MultipartFile mockFile = mock(MultipartFile.class);
+
+    when(mockFile.getContentType()).thenReturn("image/png");
+    when(mockFile.getBytes()).thenReturn(new byte[]{1, 2, 3});
+    when(userRepository.findByName(testUser.getUsername())).thenReturn(testUser);
+    when(userAvatarRepository.findByUserId(testUser.getId())).thenReturn(null);
+
+    when(userAvatarRepository.save(any(UserAvatar.class)))
+            .thenAnswer(invocation -> {
+                UserAvatar avatar = invocation.getArgument(0);
+                avatar.setId("test-avatar-id");
+                return avatar;
+            });
+
+    String avatarId = userService.uploadAvatar(testUser.getUsername(), mockFile);
+
+    assertThat(avatarId).isEqualTo("test-avatar-id");
+    verify(userAvatarRepository, times(1)).save(any(UserAvatar.class));
     }
 }

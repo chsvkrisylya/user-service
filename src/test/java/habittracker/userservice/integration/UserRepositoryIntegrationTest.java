@@ -1,15 +1,17 @@
 package habittracker.userservice.integration;
 
+import habittracker.userservice.UserServiceApplication;
 import habittracker.userservice.model.Role;
 import habittracker.userservice.model.User;
 import habittracker.userservice.repository.RoleRepository;
 import habittracker.userservice.repository.UserRepository;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,11 +25,11 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DataJpaTest
 @Testcontainers
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Transactional
+@SpringBootTest(classes = UserServiceApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
 class UserRepositoryIntegrationTest {
+
     @Autowired
     private UserRepository userRepository;
 
@@ -35,53 +37,60 @@ class UserRepositoryIntegrationTest {
     private RoleRepository roleRepository;
 
     @Container
-    static PostgreSQLContainer<?> postgreSQLContainer = new PostgreSQLContainer<>("postgres:latest").
-            withDatabaseName("testdbn").
-            withUsername("test").
-            withPassword("test");
+    public static PostgreSQLContainer<?> postgresContainer = new PostgreSQLContainer<>("postgres:latest")
+            .withDatabaseName("user-service-db")
+            .withUsername("postgres")
+            .withPassword("postgres");
 
     @DynamicPropertySource
-    static void setProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgreSQLContainer::getJdbcUrl);
-        registry.add("spring.datasource.username", postgreSQLContainer::getUsername);
-        registry.add("spring.datasource.password", postgreSQLContainer::getPassword);
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgresContainer::getJdbcUrl);
+        registry.add("spring.datasource.username", postgresContainer::getUsername);
+        registry.add("spring.datasource.password", postgresContainer::getPassword);
     }
 
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
-                .filename(".env.dev")
+                .filename(".env.local")
                 .load();
 
         dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
     }
 
+    @BeforeEach
+    void setUp() {
+        userRepository.deleteAll();
+        roleRepository.deleteAll();
+    }
+
     @Test
+    @Transactional
     void findByUsername() {
+        // Создаем роль
+        Role adminRole = new Role();
+        adminRole.setName("ROLE_ADMIN");
+        adminRole.setDescription("AdminRole123");
+        roleRepository.save(adminRole);
+
+        // Создаем пользователя
         User testUser = new User();
         testUser.setUsername("admin123");
         testUser.setPassword("admin123456");
         testUser.setEmail("admin@admin.com");
-        testUser.setId(2L);
-        Role adminRole = new Role();
-        adminRole.setName("ROLE_ADMIN");
-        adminRole.setId(1L);
-        adminRole.setDescription("AdminRole123");
-        roleRepository.save(adminRole);
-        Set<Role> roles = testUser.getRoles();
-        if (roles == null) {
-            roles = new HashSet<>();
-        }
+        Set<Role> roles = new HashSet<>();
         roles.add(adminRole);
         testUser.setRoles(roles);
+
         userRepository.save(testUser);
 
-        //проверяем, есть ли такой пользователь
-        User foundedUser = userRepository.findByName("admin123");
-        assertThat(foundedUser.getUsername()).isEqualTo("admin123");
-        assertThat(foundedUser.getEmail()).isEqualTo("admin@admin.com");
+        // Проверяем, есть ли такой пользователь
+        User foundUser = userRepository.findByName("admin123");
+        assertThat(foundUser).isNotNull();
+        assertThat(foundUser.getUsername()).isEqualTo("admin123");
+        assertThat(foundUser.getEmail()).isEqualTo("admin@admin.com");
     }
 }

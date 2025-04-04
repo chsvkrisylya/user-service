@@ -3,10 +3,13 @@ package habittracker.userservice.service.impl;
 import habittracker.userservice.client.UserFeignClient;
 import habittracker.userservice.dto.habit.HabitDto;
 import habittracker.userservice.dto.habit.HabitEntityProjectionDto;
+import habittracker.userservice.dto.habit.RequestFromUserServiceDto;
+import habittracker.userservice.dto.habit.UsersByHabitsDto;
 import habittracker.userservice.dto.habit.request.HabitFilterRequestDto;
 import habittracker.userservice.mapper.UserHabitMapper;
 import habittracker.userservice.service.HabitIntegrationService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -21,7 +24,8 @@ public class HabitIntegrationServiceImpl implements HabitIntegrationService {
 
     private final UserHabitMapper mapper;
 
-    public HabitIntegrationServiceImpl(UserFeignClient userFeignClient, UserHabitMapper mapper) {
+    public HabitIntegrationServiceImpl(UserFeignClient userFeignClient,
+                                       @Qualifier("userHabitMapper") UserHabitMapper mapper) {
         this.userFeignClient = userFeignClient;
         this.mapper = mapper;
     }
@@ -30,6 +34,12 @@ public class HabitIntegrationServiceImpl implements HabitIntegrationService {
     public HabitEntityProjectionDto createHabit(HabitDto habitDto) {
         ResponseEntity<HabitEntityProjectionDto> habit = userFeignClient.createHabit(habitDto);
         return habit.getBody();
+    }
+
+    public RequestFromUserServiceDto addHabitToUser(Long habitId, Long userId) {
+        ResponseEntity<RequestFromUserServiceDto> dto =
+                userFeignClient.addHabitToUser(new RequestFromUserServiceDto(habitId, userId));
+        return dto.getBody();
     }
 
     @Override
@@ -78,5 +88,12 @@ public class HabitIntegrationServiceImpl implements HabitIntegrationService {
         ResponseEntity<Page<HabitEntityProjectionDto>> filterHabits =
                 userFeignClient.getFilterHabits(habitFilterRequestDto);
         return filterHabits.getBody();
+    }
+
+    @Override
+    public List<UsersByHabitsDto> getUsersByHabitId(Long id) {
+        ResponseEntity<List<UsersByHabitsDto>> habitDtoResponseEntity =
+                userFeignClient.getUsersByHabitId(id);
+        return habitDtoResponseEntity.getBody();
     }
 }

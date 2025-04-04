@@ -3,7 +3,6 @@ package habittracker.userservice.actuator.service;
 import habittracker.userservice.actuator.controller.ActuatorController;
 import habittracker.userservice.actuator.entity.Metrics;
 import habittracker.userservice.actuator.repository.MetricsRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -17,8 +16,7 @@ public class MetricsServiceImp implements ActuatorService<Metrics> {
     private final MetricsRepository metricsRepository;
     private final ActuatorController actuatorController;
 
-    @Value("300")
-    private Long seconds;
+    private Long seconds = 300L;
 
     public MetricsServiceImp(MetricsRepository metricsRepository,
                              ActuatorController actuatorController) {
@@ -42,7 +40,7 @@ public class MetricsServiceImp implements ActuatorService<Metrics> {
 
     @Override
     @Scheduled(initialDelayString = "300_000",
-               fixedRateString = "300_000")
+            fixedRateString = "300_000")
     public void deleteInfo() {
         List<Metrics> metricsList = getInfo(this.seconds);
         metricsRepository.deleteAll(metricsList);

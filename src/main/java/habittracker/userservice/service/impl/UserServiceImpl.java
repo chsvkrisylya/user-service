@@ -3,13 +3,16 @@ package habittracker.userservice.service.impl;
 import habittracker.userservice.audit.UserActionLog;
 import habittracker.userservice.model.Role;
 import habittracker.userservice.model.User;
+import habittracker.userservice.model.UserAvatar;
 import habittracker.userservice.repository.RoleRepository;
 import habittracker.userservice.repository.UserActionLogRepository;
+import habittracker.userservice.repository.UserAvatarRepository;
 import habittracker.userservice.repository.UserRepository;
 import habittracker.userservice.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.context.annotation.Lazy;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,44 +20,37 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider;
-import software.amazon.awssdk.regions.Region;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class UserServiceImpl implements UserService, UserDetailsService {
 
     private static final String USER_NOT_FOUND_MESSAGE = "User not found";
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final S3Client s3Client;
     private final RoleRepository roleRepository;
-    @Value("${aws.s3.bucket}")
-    private String bucketName;
+    private final UserAvatarRepository userAvatarRepository;
     private UserActionLogRepository userActionLogRepository;
 
     @Autowired
     public UserServiceImpl(UserRepository userRepository,
                            @Lazy PasswordEncoder passwordEncoder,
-                           UserActionLogRepository userActionLogRepository, RoleRepository roleRepository) {
+                           UserActionLogRepository userActionLogRepository, RoleRepository roleRepository,
+                           UserAvatarRepository userAvatarRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.userActionLogRepository = userActionLogRepository;
-        this.s3Client = S3Client.builder()
-                .region(Region.US_EAST_1)
-                .credentialsProvider(ProfileCredentialsProvider.create())
-                .build();
         this.roleRepository = roleRepository;
+        this.userAvatarRepository = userAvatarRepository;
     }
 
     @Override
@@ -72,7 +68,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
-    public void addUser(String username, String password, String email) {
+    public User addUser(String username, String password, String email) {
         User user = new User();
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(password));
@@ -84,6 +80,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         user.setUserActionLog(userActionLog);
 
         userActionLogRepository.save(userActionLog);
+        return user;
     }
 
     @Override
@@ -92,11 +89,15 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
-    public void updateUser(String username, String address, Long id) {
+    public void updateUser(String name, String address, Long id) {
+        if (name == null || name.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name is required");
+        }
+
         User user = userRepository.findById(id).orElseThrow(() ->
                 new UsernameNotFoundException(USER_NOT_FOUND_MESSAGE));
 
-        user.setName(username);
+        user.setName(name);
         user.setAddress(address);
         userRepository.save(user);
     }
@@ -157,21 +158,34 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
-    public void uploadAvatar(String username, MultipartFile file) throws IOException {
-        String filename = file.getOriginalFilename();
-        Path filepath = Paths.get("uploads", filename);
-        file.transferTo(filepath);
-
-        s3Client.putObject(PutObjectRequest.builder()
-                .bucket(bucketName)
-                .key(filename)
-                .build(), filepath);
+    public String uploadAvatar(String username, MultipartFile file) throws IOException {
+        String contentType = file.getContentType();
+        if (contentType == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid file type: Content type is null");
+        }
+        if (!contentType.startsWith("image/")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Invalid file type: Only image files are allowed");
+        }
 
         User user = userRepository.findByName(username);
+
         if (user == null) {
-            throw new UsernameNotFoundException(USER_NOT_FOUND_MESSAGE);
+            throw new UsernameNotFoundException("User not found with username: " + username);
         }
-        user.setAvatarUrl("s3://your-bucket-name/" + filename); // Пример хранения URL
-        userRepository.save(user);
+
+        byte[] avatarData = file.getBytes();
+
+        UserAvatar userAvatar = userAvatarRepository.findByUserId(user.getId());
+        if (userAvatar == null) {
+            userAvatar = new UserAvatar();
+            userAvatar.setUserId(user.getId());
+        }
+        userAvatar.setAvatarData(avatarData);
+
+        userAvatarRepository.save(userAvatar);
+
+        return userAvatar.getId();
     }
+
 }

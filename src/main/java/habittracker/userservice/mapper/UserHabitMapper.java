@@ -3,15 +3,15 @@ package habittracker.userservice.mapper;
 import habittracker.userservice.dto.habit.HabitDto;
 import habittracker.userservice.dto.habit.HabitEntityProjectionDto;
 import habittracker.userservice.dto.habit.response.CreationHabitResponse;
-import habittracker.userservice.dto.habit.response.ProgressionHabitResponse;
 import habittracker.userservice.dto.habit.response.DeleteHabitResponse;
 import habittracker.userservice.dto.habit.response.FilterHabitsResponse;
-import habittracker.userservice.dto.habit.response.UpdatedHabitResponse;
-import habittracker.userservice.dto.habit.response.ReminderHabitResponse;
-import habittracker.userservice.dto.habit.response.GetByIdHabitResponse;
 import habittracker.userservice.dto.habit.response.GetAllHabitsResponse;
-import habittracker.userservice.dto.habit.response.UpdateFullHabitResponse;
+import habittracker.userservice.dto.habit.response.GetByIdHabitResponse;
 import habittracker.userservice.dto.habit.response.HabitResponseStatus;
+import habittracker.userservice.dto.habit.response.ProgressionHabitResponse;
+import habittracker.userservice.dto.habit.response.ReminderHabitResponse;
+import habittracker.userservice.dto.habit.response.UpdateFullHabitResponse;
+import habittracker.userservice.dto.habit.response.UpdatedHabitResponse;
 import org.apache.http.HttpStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -126,5 +126,4 @@ public interface UserHabitMapper {
     default HabitResponseStatus toFilterResponseStatus() {
         return new HabitResponseStatus(HttpStatus.SC_OK, FILTER_HABITS_SUCCESS_DESCRIPTION);
     }
-
 }

@@ -20,12 +20,11 @@ import javax.sql.DataSource;
 import java.io.File;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest(classes = UserServiceApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@ActiveProfiles("dev")
+@ActiveProfiles("local")
 @Testcontainers
 public class ActuatorConfigIntegrationTest {
 
@@ -57,11 +56,11 @@ public class ActuatorConfigIntegrationTest {
 
     @BeforeAll // подгружаем переменную среду перед каждым тестом
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
-                .filename(".env.dev")
+                .filename(".env.local")
                 .load();
 
         dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
@@ -78,7 +77,9 @@ public class ActuatorConfigIntegrationTest {
     @DisplayName("Integration ActuatorConfig Test: actuatorInfoDataSourcePropertiesTest()")
     void actuatorInfoDataSourcePropertiesTest() {
         // проверка настроек DataSourceProperties
-        assertNotNull(dataSourceProperties, "DataSourceProperties должно быть настроено");
+        assertThat(dataSourceProperties)
+                .as("DataSourceProperties должно быть настроено")
+                .isNotNull();
         assertThat(dataSourceProperties.getUrl()).isNotEmpty();
         assertThat(dataSourceProperties.getUsername()).isNotEmpty();
         assertThat(dataSourceProperties.getPassword()).isNotEmpty();
@@ -89,7 +90,8 @@ public class ActuatorConfigIntegrationTest {
     @DisplayName("Integration ActuatorConfig Test: transactionManagerTest()")
     void transactionManagerTest() {
         // проверка DataSource (его корректность также важна для работы TransactionManager)
-        assertNotNull(actuatorInfoDataSource, "DataSource должен быть настроен");
-        assertThat(actuatorInfoDataSource).isNotNull();
+        assertThat(actuatorInfoDataSource)
+                .as("DataSource должен быть настроен")
+                .isNotNull();
     }
 }
