@@ -1,5 +1,6 @@
 package habittracker.userservice.service;
 
+import habittracker.userservice.dto.UserDto;
 import habittracker.userservice.model.Role;
 import habittracker.userservice.model.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -28,4 +29,6 @@ public interface UserService extends UserDetailsService {
     void assignRoleToUser(String email, Role role);
 
     String uploadAvatar(String username, MultipartFile file) throws IOException;
+
+    UserDto getUserDtoByUsername(String username);
 }

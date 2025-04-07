@@ -1,11 +1,13 @@
 package habittracker.userservice.controller;
 
 import habittracker.userservice.dto.UserCreateRequest;
+import habittracker.userservice.dto.UserDto;
 import habittracker.userservice.model.User;
 import habittracker.userservice.service.PasswordResetService;
 import habittracker.userservice.service.RoleService;
 import habittracker.userservice.service.UserActionLogService;
 import habittracker.userservice.service.UserService;
+import habittracker.userservice.service.impl.UserServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -18,9 +20,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 //контроллер для неавторизованных пользователей
 @Tag(name = "NonAutorized", description = "Операции доступные неавторизованным пользователям")
@@ -31,15 +34,32 @@ public class NonAutorizedController {
     private final UserService userService;
     private final UserActionLogService userActionLogService;
     private final RoleService roleService;
+    private final UserServiceImpl userServiceImpl;
 
     @Autowired
     public NonAutorizedController(PasswordResetService passwordResetService,
                                   UserService userService,
-                                  UserActionLogService userActionLogService, RoleService roleService) {
+                                  UserActionLogService userActionLogService,
+                                  RoleService roleService,
+                                  UserServiceImpl userServiceImpl) {
         this.passwordResetService = passwordResetService;
         this.userService = userService;
         this.userActionLogService = userActionLogService;
         this.roleService = roleService;
+        this.userServiceImpl = userServiceImpl;
+    }
+
+    @PostMapping("/verify")
+    public UserDto verifyCredentials(
+            @RequestParam String username,
+            @RequestParam String password
+    ) {
+        return userServiceImpl.verifyCredentials(username, password);
+    }
+
+    @GetMapping("/user")
+    public UserDto getUserByUsername(@RequestParam String username) {
+        return userServiceImpl.getUserDtoByUsername(username);
     }
 
     @Operation(description = "Метод восстановления пароля для всех пользователей",

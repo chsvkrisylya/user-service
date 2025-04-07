@@ -1,6 +1,7 @@
 package habittracker.userservice.service.impl;
 
 import habittracker.userservice.audit.UserActionLog;
+import habittracker.userservice.dto.UserDto;
 import habittracker.userservice.model.Role;
 import habittracker.userservice.model.User;
 import habittracker.userservice.model.UserAvatar;
@@ -51,6 +52,44 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         this.userActionLogRepository = userActionLogRepository;
         this.roleRepository = roleRepository;
         this.userAvatarRepository = userAvatarRepository;
+    }
+
+    public UserDto verifyCredentials(String username, String password) {
+        try {
+            User user = userRepository.findByName(username);
+            if (!passwordEncoder.matches(password, user.getPassword())) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+            }
+            Set<String> roles = user.getRoles().stream()
+                    .map(Role::getName)
+                    .collect(Collectors.toSet());
+            return new UserDto(user.getUsername(), roles);
+        } catch (ResponseStatusException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @Override
+    public UserDto getUserDtoByUsername(String username) {
+        try {
+            User user = userRepository.findByName(username);
+            return convertToDto(user);
+        } catch (ResponseStatusException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    private UserDto convertToDto(User user) {
+        return new UserDto(
+                user.getUsername(),
+                user.getRoles().stream()
+                        .map(this::convertRoleToString)
+                        .collect(Collectors.toSet())
+        );
+    }
+
+    private String convertRoleToString(Role role) {
+        return role.getName(); // Получаем имя роли из Entity
     }
 
     @Override

@@ -40,9 +40,11 @@ public class SecurityConfig {
                         .requestMatchers("/profile/update").authenticated() // Аутентифицированные пользователи
                                                                               // могут обновлять профиль
                         // Доступ к восстановлению пароля (открыт для всех)
-                        .requestMatchers("/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
+                        .requestMatchers("/api/auth/forgot-password",
+                                "/api/auth/reset-password",
+                                "/api/auth/user/**").permitAll()
                         // Доступ к регистрации нового пользователя (открыт для всех)
-                        .requestMatchers("/api/auth/register").permitAll()
+                        .requestMatchers("/api/auth/register", "api/auth/verify").permitAll()
                         // Ограничение доступа к ресурсам пользователей
                         .requestMatchers("/profile/**").hasRole("USER") // Доступ для обычных пользователей
                         // Любой другой запрос требует аутентификации
