@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,6 +53,7 @@ public class UserHabitController {
         this.mapper = mapper;
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping()
     @Operation(summary = "Create a new habit", description = "Creates a new habit based on the provided HabitDto.")
     @ApiResponses(value = {
@@ -66,6 +68,7 @@ public class UserHabitController {
         return new ResponseEntity<>(mapper.mapToCreationHabitResponse(responseBody), HttpStatus.CREATED);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/{habitId}/progress")
     @Operation(summary = "Get habit progress", description = "Retrieves the progress of a habit by its ID.")
     @ApiResponses(value = {
@@ -78,6 +81,7 @@ public class UserHabitController {
         return new ResponseEntity<>(mapper.mapToProgressionHabitResponse(habitProgress), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{habitId}/progress")
     @Operation(summary = "Update habit progress", description = "Updates the progress of a habit by its ID.")
     @ApiResponses(value = {
@@ -91,6 +95,7 @@ public class UserHabitController {
         return new ResponseEntity<>(mapper.mapToUpdatedHabitResponse(habitDto), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/{habitId}/reminder")
     @Operation(summary = "Check if reminder is needed",
             description = "Checks if a reminder is needed for a habit by its ID.")
@@ -104,6 +109,7 @@ public class UserHabitController {
         return new ResponseEntity<>(mapper.mapToReminderHabitResponse(needsReminder), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/{id}")
     @Operation(summary = "Get habit by ID", description = "Retrieves a habit by its ID.")
     @ApiResponses(value = {
@@ -118,6 +124,7 @@ public class UserHabitController {
         return new ResponseEntity<>(mapper.mapToGetByIdHabitResponse(habitById), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping
     @Operation(summary = "Get all habits", description = "Retrieves a list of all habits.")
     @ApiResponse(responseCode = "200", description = "List of habits retrieved successfully",
@@ -129,6 +136,7 @@ public class UserHabitController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}")
     @Operation(summary = "Update habit", description = "Updates an existing habit based on the provided HabitDto.")
     @ApiResponses(value = {
@@ -143,6 +151,7 @@ public class UserHabitController {
         return new ResponseEntity<>(mapper.mapToUpdateFullHabitResponse(responseBody), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete habit", description = "Deletes a habit by its ID.")
     @ApiResponses(value = {
@@ -154,6 +163,7 @@ public class UserHabitController {
         return new ResponseEntity<>(mapper.mapToDeleteHabitResponse(id), HttpStatus.NO_CONTENT);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/filter")
     @Operation(summary = "Filter habits",
             description = "Retrieves a list of habits based on provided filters and sorting options.")
