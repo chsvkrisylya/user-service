@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,6 +31,7 @@ public class ModeratorController {
         this.userActionLogService = userActionLogService;
     }
 
+    @PreAuthorize("hasAuthority('MODERATOR')")
     @Operation(description = "Метод просмотра всех пользователей модератором")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Успешное удаление пользователя"),
@@ -42,6 +44,7 @@ public class ModeratorController {
         return users != null ? users : List.of();
     }
 
+    @PreAuthorize("hasAuthority('MODERATOR')")
     @Operation(description = "Метод блокировки пользователя модератором")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Успешное удаление пользователя"),
@@ -56,6 +59,7 @@ public class ModeratorController {
         return ResponseEntity.ok("User blocked");
     }
 
+    @PreAuthorize("hasAuthority('MODERATOR')")
     @Operation(description = "Метод разблокировки пользователя модератором")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Успешное удаление пользователя"),

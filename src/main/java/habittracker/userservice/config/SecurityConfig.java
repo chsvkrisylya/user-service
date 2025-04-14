@@ -29,25 +29,17 @@ public class SecurityConfig {
                 .httpBasic(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        // Доступ к Swagger без аутентификации
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        // Доступ к страницам администратора и модератора
-                        .requestMatchers("/admin/**").hasRole("ADMIN") // Доступ только для администраторов
-                        .requestMatchers("/actuator/**", "/habits_by_user").permitAll()
-                        .requestMatchers("/api/habit-integration/**").permitAll()
-                        .requestMatchers("/moderator/**").hasRole("MODERATOR") // Доступ только для модераторов
-                        // Доступ к API для обновления профиля (доступен для всех аутентифицированных пользователей)
-                        .requestMatchers("/profile/update").authenticated() // Аутентифицированные пользователи
-                                                                              // могут обновлять профиль
-                        // Доступ к восстановлению пароля (открыт для всех)
-                        .requestMatchers("/api/auth/forgot-password",
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**",
+                                "/actuator/**",
+                                "/habits_by_user",
+                                "/api/habit-integration/**",
+                                "/api/auth/forgot-password",
                                 "/api/auth/reset-password",
-                                "/api/auth/user/**").permitAll()
-                        // Доступ к регистрации нового пользователя (открыт для всех)
-                        .requestMatchers("/api/auth/register", "api/auth/verify").permitAll()
-                        // Ограничение доступа к ресурсам пользователей
-                        .requestMatchers("/profile/**").hasRole("USER") // Доступ для обычных пользователей
-                        // Любой другой запрос требует аутентификации
+                                "/api/auth/user/**",
+                                "/api/auth/register",
+                                "api/auth/verify").permitAll()
                         .anyRequest().authenticated()
                 ).logout(LogoutConfigurer::permitAll);
         return http.build();
