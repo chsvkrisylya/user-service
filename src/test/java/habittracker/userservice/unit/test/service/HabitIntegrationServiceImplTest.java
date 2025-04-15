@@ -3,6 +3,7 @@ package habittracker.userservice.unit.test.service;
 import habittracker.userservice.client.UserFeignClient;
 import habittracker.userservice.dto.habit.HabitDto;
 import habittracker.userservice.dto.habit.HabitEntityProjectionDto;
+import habittracker.userservice.dto.habit.RequestFromUserServiceDto;
 import habittracker.userservice.dto.habit.UsersByHabitsDto;
 import habittracker.userservice.dto.habit.request.HabitFilterRequestDto;
 import habittracker.userservice.service.impl.HabitIntegrationServiceImpl;
@@ -13,12 +14,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -108,6 +111,33 @@ class HabitIntegrationServiceImplTest {
                 .hasSize(1)
                 .containsExactly(habit);
         verify(userFeignClient).getAllHabits();
+    }
+
+    @Test
+    void getAllHabitsShouldNull() {
+        when(userFeignClient.getAllHabits())
+                .thenReturn(null);
+
+        List<HabitDto> result = habitIntegrationService.getAllHabits();
+
+        assertThat(result).isEmpty();
+        verify(userFeignClient).getAllHabits();
+    }
+
+    @Test
+    void addHabitToUsershouldReturnDtowhenRequestSuccessful() {
+        Long habitId = 1L;
+        Long userId = 2L;
+        RequestFromUserServiceDto expectedDto = new RequestFromUserServiceDto(habitId, userId);
+        ResponseEntity<RequestFromUserServiceDto> response =
+                new ResponseEntity<>(expectedDto, HttpStatus.OK);
+
+        when(userFeignClient.addHabitToUser(any(RequestFromUserServiceDto.class)))
+                .thenReturn(response);
+
+        RequestFromUserServiceDto result = habitIntegrationService.addHabitToUser(habitId, userId);
+
+        assertThat(result).isEqualTo(expectedDto);
     }
 
     @Test
