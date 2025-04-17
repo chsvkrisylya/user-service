@@ -1,6 +1,7 @@
 package habittracker.userservice.unit.test.service;
 
 import habittracker.userservice.audit.UserActionLog;
+import habittracker.userservice.dto.UserDto;
 import habittracker.userservice.model.Role;
 import habittracker.userservice.model.User;
 import habittracker.userservice.model.UserAvatar;
@@ -31,6 +32,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Fail.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
@@ -327,5 +329,55 @@ void uploadAvatarSuccessfully() throws IOException {
 
     assertThat(avatarId).isEqualTo("test-avatar-id");
     verify(userAvatarRepository, times(1)).save(any(UserAvatar.class));
+    }
+
+    @Test
+    void verifyCredentialsSuccessully() {
+        //Given
+        String username = testUser.getUsername();
+        String correctPassword = "correctPassword";
+
+        //When
+        when(userRepository.findByName(username)).thenReturn(testUser);
+        when(passwordEncoder.matches(correctPassword, testUser.getPassword())).thenReturn(true);
+
+        //Then
+        UserDto userDto = userService.verifyCredentials(username, correctPassword);
+        assertThat(userDto).isNotNull();
+        assertThat(userDto.username()).isEqualTo(username);
+        assertThat(userDto.roles()).contains("ROLE_USER");
+    }
+
+    @Test
+    void verifyCredentialsUserNotFound() {
+        //Given
+        String username = "someUser";
+        String somePassword = "somePassword";
+
+        //When
+        when(userRepository.findByName(username)).thenReturn(null);
+
+        //Then
+        try {
+            userService.verifyCredentials(username, somePassword);
+            fail("ResponseStatusException was not thrown");
+        } catch (NullPointerException e) {
+            assertThat(e).isInstanceOf(NullPointerException.class);
+        }
+    }
+
+    @Test
+    void getUserDtoByUsernameSuccessfully() {
+        //Given
+        String username = testUser.getUsername();
+
+        //When
+        when(userRepository.findByName(username)).thenReturn(testUser);
+
+        //Then
+        UserDto userDto = userService.getUserDtoByUsername(username);
+        assertThat(userDto).isNotNull();
+        assertThat(userDto.username()).isEqualTo(username);
+        assertThat(userDto.roles()).contains("ROLE_USER");
     }
 }
