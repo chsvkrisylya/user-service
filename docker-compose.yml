@@ -3,7 +3,7 @@ version: '3.8'
 services:
   postgres-db:
     env_file:
-      - ../.env
+      - ./.env
     image: postgres:16
     container_name: user-service_db
     environment:
@@ -20,7 +20,7 @@ services:
 
   user-service:
     env_file:
-      - ../.env
+      - ./.env
     build:  .
     container_name: userService_app
     environment:
@@ -38,7 +38,7 @@ services:
 
   user-service-metrics-db:
     env_file:
-      - ../.env
+      - ./.env
     image: postgres:16
     restart: always
     environment:
