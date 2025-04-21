@@ -38,10 +38,8 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         String token = UUID.randomUUID().toString();
         PasswordResetToken resetToken = new PasswordResetToken(token, user);
         passwordResetTokenRepository.save(resetToken);
-
-        String resetUrl = "http://localhost:8080/api/auth/reset-password?token=" + token;
-        //логика отправки email.
-
+        // TODO Реализловать логику отпраки email
+//        String resetUrl = "http://localhost:8080/api/auth/reset-password?token=" + token;
         LOGGER.info("Password reset link sent to {}", email);
     }
 

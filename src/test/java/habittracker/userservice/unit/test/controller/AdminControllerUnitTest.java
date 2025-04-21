@@ -14,14 +14,14 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
@@ -65,7 +65,10 @@ class AdminControllerUnitTest {
 
         ResponseEntity<String> response = adminController.assignRoleToUser(email, testRole, principal);
 
-        assertEquals(ResponseEntity.ok("Role assigned to user"), response);
+        assertThat(response)
+                .isNotNull()
+                .extracting(ResponseEntity::getBody)
+                .isEqualTo("Role assigned to user");
     }
 
     @Test
@@ -83,7 +86,10 @@ class AdminControllerUnitTest {
 
         ResponseEntity<String> response = adminController.deleteUser(userIdToDelete, principal);
 
-        assertEquals(ResponseEntity.ok("User deleted"), response);
+        assertThat(response)
+                .isNotNull()
+                .extracting(ResponseEntity::getStatusCode, ResponseEntity::getBody)
+                .contains(HttpStatus.OK, "User deleted");
         verify(userService).deleteUser(userIdToDelete);
         verify(userActionLogService).logAction(adminId, "User " + userIdToDelete + " deleted from users");
     }
@@ -103,7 +109,10 @@ class AdminControllerUnitTest {
 
         ResponseEntity<String> response = adminController.blockUser(userIdToBlock, principal);
 
-        assertEquals(ResponseEntity.ok("User blocked"), response);
+        assertThat(response)
+                .isNotNull()
+                .extracting(ResponseEntity::getStatusCode, ResponseEntity::getBody)
+                .contains(HttpStatus.OK, "User blocked");
         verify(userService).banUser(userIdToBlock);
         verify(userActionLogService).logAction(adminId, "User " + userIdToBlock + " blocked");
     }
@@ -123,7 +132,10 @@ class AdminControllerUnitTest {
 
         ResponseEntity<String> response = adminController.unblockUser(userIdToUnblock, principal);
 
-        assertEquals(ResponseEntity.ok("User unblocked"), response);
+        assertThat(response)
+                .isNotNull()
+                .extracting(ResponseEntity::getStatusCode, ResponseEntity::getBody)
+                .contains(HttpStatus.OK, "User unblocked");
         verify(userService).unbanUser(userIdToUnblock);
         verify(userActionLogService).logAction(adminId, "User " + userIdToUnblock + " unblocked");
     }
@@ -156,13 +168,16 @@ class AdminControllerUnitTest {
 
         Map<LocalDateTime, String> responseLogs = adminController.getLogs(userIdToRequest, principal);
 
-        assertEquals(logs, responseLogs);
+        assertThat(responseLogs)
+                .isNotNull()
+                .isEqualTo(logs);
         verify(userService).getUserById(userIdToRequest);
         verify(userActionLogService).logAction(eq(adminId), anyString());
 
         String capturedLogMessage = logMessageCaptor.getValue();
-        assertTrue(capturedLogMessage.contains("Reqested logs for User"));
-        assertTrue(capturedLogMessage.contains(String.valueOf(userIdToRequest)));
+        assertThat(capturedLogMessage)
+                .contains("Reqested logs for User")
+                .contains(String.valueOf(userIdToRequest));
     }
 
 }

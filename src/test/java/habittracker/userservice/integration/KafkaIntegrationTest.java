@@ -24,7 +24,7 @@ import java.time.Duration;
 import java.util.Collections;
 import java.util.Properties;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
 @ExtendWith(TestcontainersExtension.class)
@@ -36,14 +36,14 @@ class KafkaIntegrationTest {
             DockerImageName.parse("confluentinc/cp-kafka:7.3.0")
     );
 
-    // загрузка переменных окружения из.env.dev
+    // загрузка переменных окружения из.env.local
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
-                .filename(".env.dev")
+                .filename(".env.local")
                 .load();
 
         dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
@@ -75,7 +75,7 @@ class KafkaIntegrationTest {
             var records = consumer.poll(Duration.ofSeconds(10));
 
             // проверяем кол-во уведомлений
-            assertEquals("value", records.iterator().next().value());
+            assertThat(records.iterator().next().value()).isEqualTo("value");
         }
     }
 

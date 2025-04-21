@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -36,6 +37,7 @@ public class UserController {
         this.userActionLogService = userActionLogService;
     }
 
+    @PreAuthorize("hasAuthority('USER')")
     @Operation(description = "Метод загрузки аватара для авторизованных пользователей")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Успешное удаление пользователя"),
@@ -52,6 +54,7 @@ public class UserController {
         return ResponseEntity.ok("avatar uploaded");
     }
 
+    @PreAuthorize("hasAuthority('USER')")
     @Operation(description = "Метод обновления профиля для авторизованных пользователей")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Успешное удаление пользователя"),

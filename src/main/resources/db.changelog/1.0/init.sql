@@ -35,7 +35,14 @@ CREATE TABLE IF NOT EXISTS user_roles (
 CREATE TABLE IF NOT EXISTS user_action_logs (
     log_id      BIGSERIAL PRIMARY KEY,
     user_id     BIGINT NOT NULL,
-    actions     JSONB NOT NULL DEFAULT '{}'::jsonb, -- Структурированный журнал действий
-    CONSTRAINT fk_user_action_logs_user FOREIGN KEY (log_id)
+    CONSTRAINT fk_user_action_logs_user FOREIGN KEY (user_id)
     REFERENCES users (id) ON DELETE CASCADE
+    );
+
+-- Таблица для хранения действий пользователя (Map<LocalDateTime, String>)
+CREATE TABLE IF NOT EXISTS user_action_entries (
+    log_id BIGINT NOT NULL,
+    action_time TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    action_text TEXT,
+    FOREIGN KEY (log_id) REFERENCES user_action_logs(log_id)
     );

@@ -1,6 +1,7 @@
 package habittracker.userservice.unit.test.controller;
 
 import habittracker.userservice.controller.NonAutorizedController;
+import habittracker.userservice.dto.UserCreateRequest;
 import habittracker.userservice.model.Role;
 import habittracker.userservice.model.User;
 import habittracker.userservice.service.PasswordResetService;
@@ -15,6 +16,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.http.MediaType;
 
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -44,7 +47,7 @@ class NonAutorizedControllerUnitTest {
     private NonAutorizedController nonAutorizedController;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(nonAutorizedController).build();
     }
 
@@ -52,7 +55,7 @@ class NonAutorizedControllerUnitTest {
     void testForgotPassword() throws Exception {
         String email = "test@example.com";
 
-        mockMvc.perform(post("/auth/forgot-password")
+        mockMvc.perform(post("/api/auth/forgot-password")
                         .param("email", email))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Forgot Password"));
@@ -65,7 +68,7 @@ class NonAutorizedControllerUnitTest {
         String token = "resetToken";
         String newPassword = "newPassword123";
 
-        mockMvc.perform(post("/auth/reset-password")
+        mockMvc.perform(post("/api/auth/reset-password")
                         .param("token", token)
                         .param("newPassword", newPassword))
                 .andExpect(status().isOk())
@@ -75,10 +78,15 @@ class NonAutorizedControllerUnitTest {
     }
 
     @Test
-    void testNewUser() throws Exception {
+    void testUserRegistration() throws Exception {
         String userName = "testUser";
         String password = "password123";
         String email = "test@example.com";
+
+        UserCreateRequest request = new UserCreateRequest();
+        request.setUsername(userName);
+        request.setPassword(password);
+        request.setEmail(email);
 
         User mockUser = new User();
         mockUser.setId(1L);
@@ -88,21 +96,21 @@ class NonAutorizedControllerUnitTest {
         Role role = new Role();
         role.setName("USER");
 
-        when(userService.getUserByName(userName)).thenReturn(mockUser);
+        when(userService.addUser(userName, password, email)).thenReturn(mockUser);
         when(roleService.getRoleByName("USER")).thenReturn(role);
 
-        mockMvc.perform(post("/auth/new-user")
-                        .param("userName", userName)
-                        .param("password", password)
-                        .param("email", email))
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new ObjectMapper().writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(content().string("New user added"));
 
         verify(userService, times(1)).addUser(userName, password, email);
-        verify(userService, times(3)).getUserByName(userName);
         verify(roleService, times(1)).getRoleByName("USER");
-        verify(userActionLogService, times(1)).logAction(1L, "User was created with id: 1");
         verify(userService, times(1)).assignRoleToUser(email, role);
-        verify(userActionLogService, times(1)).logAction(1L, userName + "assigned role: USER");
+        verify(userActionLogService, times(1))
+                .logAction(1L, "User was created with id: 1");
+        verify(userActionLogService, times(1))
+                .logAction(1L, "Role USER assigned to " + userName);
     }
 }

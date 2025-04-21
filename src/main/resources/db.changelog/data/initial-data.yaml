@@ -80,4 +80,25 @@ databaseChangeLog:
                     separator: ','
                     relativeToChangelogFile: true
                     tableName: roles
-
+    - changeSet: # Many-to-Many связь ролей и юзеров
+        id: load-user-roles-data
+        author: f7ck
+        comments: "Load initial user_roles data"
+        changes:
+          - loadData:
+              columns:
+                - column:
+                    header: user_id
+                    name: user_id
+                    type: BIGINT
+                - column: # по ID: 1 - USER, 2 - ADMIN
+                    header: role_id
+                    name: role_id
+                    type: BIGINT
+              commentLineStartsWith: '#'
+              encoding: UTF-8
+              file: user_roles.csv
+              quotchar: '"'
+              separator: ','
+              relativeToChangelogFile: true
+              tableName: user_roles

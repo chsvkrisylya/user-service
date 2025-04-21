@@ -7,18 +7,17 @@ import habittracker.userservice.dto.habit.HabitEntityProjectionDto;
 import habittracker.userservice.dto.habit.HabitStatusDto;
 import habittracker.userservice.dto.habit.request.HabitFilterRequestDto;
 import habittracker.userservice.dto.habit.response.CreationHabitResponse;
-import habittracker.userservice.dto.habit.response.ProgressionHabitResponse;
-import habittracker.userservice.dto.habit.response.UpdatedHabitResponse;
 import habittracker.userservice.dto.habit.response.DeleteHabitResponse;
 import habittracker.userservice.dto.habit.response.FilterHabitsResponse;
 import habittracker.userservice.dto.habit.response.GetAllHabitsResponse;
 import habittracker.userservice.dto.habit.response.GetByIdHabitResponse;
 import habittracker.userservice.dto.habit.response.HabitResponseStatus;
+import habittracker.userservice.dto.habit.response.ProgressionHabitResponse;
 import habittracker.userservice.dto.habit.response.ReminderHabitResponse;
 import habittracker.userservice.dto.habit.response.UpdateFullHabitResponse;
+import habittracker.userservice.dto.habit.response.UpdatedHabitResponse;
 import habittracker.userservice.mapper.UserHabitMapper;
 import habittracker.userservice.service.HabitIntegrationService;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +26,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDate;
@@ -34,7 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -64,11 +64,14 @@ class UserHabitControllerUnitTest {
 
         ResponseEntity<CreationHabitResponse> result = controller.createHabit(habitDto);
 
-        Assertions.assertNotNull(result);
-        assertEquals(201, result.getStatusCode().value());
-        Assertions.assertNotNull(result.getBody());
-        assertEquals(responseBody.getStatus(), result.getBody().getStatus());
-        assertEquals(responseBody.getHabitName(), result.getBody().getHabitName());
+        assertThat(result)
+                .isNotNull()
+                .satisfies(response -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+                    assertThat(response.getBody()).isNotNull();
+                    assertThat(response.getBody().getStatus()).isEqualTo(responseBody.getStatus());
+                    assertThat(response.getBody().getHabitName()).isEqualTo(responseBody.getHabitName());
+                });
 
         verify(service).createHabit(habitDto);
         verify(mapper).mapHabitDtoToProjectionDto(createdHabit);
@@ -91,11 +94,14 @@ class UserHabitControllerUnitTest {
 
         ResponseEntity<ProgressionHabitResponse> result = controller.getHabitProgress(testHabitId);
 
-        Assertions.assertNotNull(result);
-        assertEquals(200, result.getStatusCode().value());
-        Assertions.assertNotNull(result.getBody());
-        assertEquals(testResponse.getProgress(), result.getBody().getProgress());
-        assertEquals(testResponse.getStatus(), result.getBody().getStatus());
+        assertThat(result)
+                .isNotNull()
+                .satisfies(response -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+                    assertThat(response.getBody()).isNotNull();
+                    assertThat(response.getBody().getProgress()).isEqualTo(testResponse.getProgress());
+                    assertThat(response.getBody().getStatus()).isEqualTo(testResponse.getStatus());
+                });
 
         verify(service).getHabitProgress(testHabitId);
         verify(mapper).mapToProgressionHabitResponse(testHabitProgress);
@@ -118,11 +124,14 @@ class UserHabitControllerUnitTest {
 
         ResponseEntity<UpdatedHabitResponse> result = controller.updateHabitProgress(testHabitId);
 
-        Assertions.assertNotNull(result);
-        assertEquals(200, result.getStatusCode().value());
-        Assertions.assertNotNull(result.getBody());
-        assertEquals(testResponse.getProgress(), result.getBody().getProgress());
-        assertEquals(testResponse.getStatus(), result.getBody().getStatus());
+        assertThat(result)
+                .isNotNull()
+                .satisfies(response -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+                    assertThat(response.getBody()).isNotNull();
+                    assertThat(response.getBody().getProgress()).isEqualTo(testResponse.getProgress());
+                    assertThat(response.getBody().getStatus()).isEqualTo(testResponse.getStatus());
+                });
 
         verify(service).updateHabitProgress(testHabitId);
         verify(mapper).mapToUpdatedHabitResponse(habitDto);
@@ -141,11 +150,14 @@ class UserHabitControllerUnitTest {
 
         ResponseEntity<ReminderHabitResponse> result = controller.checkReminder(testHabitId);
 
-        Assertions.assertNotNull(result);
-        assertEquals(200, result.getStatusCode().value());
-        Assertions.assertNotNull(result.getBody());
-        assertEquals(testResponse.getStatus(), result.getBody().getStatus());
-        assertEquals(testResponse.getNeedsReminder(), result.getBody().getNeedsReminder());
+        assertThat(result)
+                .isNotNull()
+                .satisfies(response -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+                    assertThat(response.getBody()).isNotNull();
+                    assertThat(response.getBody().getStatus()).isEqualTo(testResponse.getStatus());
+                    assertThat(response.getBody().getNeedsReminder()).isEqualTo(testResponse.getNeedsReminder());
+                });
 
         verify(service).checkReminder(testHabitId);
         verify(mapper).mapToReminderHabitResponse(testReminder);
@@ -164,11 +176,14 @@ class UserHabitControllerUnitTest {
 
         ResponseEntity<GetByIdHabitResponse> result = controller.getHabitById(testHabitId);
 
-        Assertions.assertNotNull(result);
-        assertEquals(200, result.getStatusCode().value());
-        Assertions.assertNotNull(result.getBody());
-        assertEquals(testResponse.getStatus(), result.getBody().getStatus());
-        assertEquals(testResponse.getHabit(), result.getBody().getHabit());
+        assertThat(result)
+                .isNotNull()
+                .satisfies(response -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+                    assertThat(response.getBody()).isNotNull();
+                    assertThat(response.getBody().getStatus()).isEqualTo(testResponse.getStatus());
+                    assertThat(response.getBody().getHabit()).isEqualTo(testResponse.getHabit());
+                });
 
         verify(service).getHabitById(testHabitId);
         verify(mapper).mapToGetByIdHabitResponse(testHabitDto);
@@ -190,10 +205,13 @@ class UserHabitControllerUnitTest {
 
         ResponseEntity<List<GetAllHabitsResponse>> result = controller.getAllHabits();
 
-        Assertions.assertNotNull(result);
-        assertEquals(200, result.getStatusCode().value());
-        Assertions.assertNotNull(result.getBody());
-        assertEquals(testResponse, testGetAllHabitsResponses.getFirst());
+        assertThat(result)
+                .isNotNull()
+                .satisfies(response -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+                    assertThat(response.getBody()).isNotNull();
+                    assertThat(response.getBody().get(0)).isEqualTo(testResponse);
+                });
 
         verify(service).getAllHabits();
         verify(mapper).mapToGetAllHabitsResponseList(testAllHabits);
@@ -214,10 +232,13 @@ class UserHabitControllerUnitTest {
 
         ResponseEntity<UpdateFullHabitResponse> result = controller.updateHabit(testId, testHabitDto);
 
-        Assertions.assertNotNull(result);
-        assertEquals(200, result.getStatusCode().value());
-        Assertions.assertNotNull(result.getBody());
-        assertEquals(testResponse.getHabitName(), result.getBody().getHabitName());
+        assertThat(result)
+                .isNotNull()
+                .satisfies(response -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+                    assertThat(response.getBody()).isNotNull();
+                    assertThat(response.getBody().getHabitName()).isEqualTo(testResponse.getHabitName());
+                });
 
         verify(service).updateHabit(testId, testHabitDto);
         verify(mapper).mapToUpdateFullHabitResponse(responseHabitDto);
@@ -235,10 +256,13 @@ class UserHabitControllerUnitTest {
 
         ResponseEntity<DeleteHabitResponse> result = controller.deleteHabit(testId);
 
-        Assertions.assertNotNull(result);
-        assertEquals(204, result.getStatusCode().value());
-        Assertions.assertNotNull(result.getBody());
-        assertEquals(testResponse.getHabitId(), result.getBody().getHabitId());
+        assertThat(result)
+                .isNotNull()
+                .satisfies(response -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+                    assertThat(response.getBody()).isNotNull();
+                    assertThat(response.getBody().getHabitId()).isEqualTo(testResponse.getHabitId());
+                });
 
         verify(service).deleteHabits(testId);
         verify(mapper).mapToDeleteHabitResponse(testId);
@@ -259,10 +283,13 @@ class UserHabitControllerUnitTest {
 
         ResponseEntity<FilterHabitsResponse> result = controller.getFilterHabits(habitFilterRequestDtoTest);
 
-        Assertions.assertNotNull(result);
-        assertEquals(200, result.getStatusCode().value());
-        Assertions.assertNotNull(result.getBody());
-        assertEquals(response, result.getBody());
+        assertThat(result)
+                .isNotNull()
+                .satisfies(responseEntity -> {
+                    assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
+                    assertThat(responseEntity.getBody()).isNotNull();
+                    assertThat(responseEntity.getBody()).isEqualTo(response);
+                });
 
         verify(service).getFilterHabits(habitFilterRequestDtoTest);
         verify(mapper).mapToFilterHabitsResponse(habitPage);

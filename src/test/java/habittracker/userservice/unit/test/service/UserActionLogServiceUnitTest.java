@@ -5,12 +5,12 @@ import habittracker.userservice.model.User;
 import habittracker.userservice.repository.UserActionLogRepository;
 import habittracker.userservice.repository.UserRepository;
 import habittracker.userservice.service.impl.UserActionLogServiceImpl;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
@@ -18,8 +18,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -38,9 +38,8 @@ class UserActionLogServiceUnitTest {
     void getUserActionLogFail() {
         when(userRepository.findByIdWithRoles(10L)).thenReturn(Optional.empty());
 
-        assertThrows(UsernameNotFoundException.class, () -> {
-            userActionLogService.logAction(10L, "testAction");
-        });
+        assertThatThrownBy(() -> userActionLogService.logAction(10L, "testAction"))
+                .isInstanceOf(EntityNotFoundException.class);
     }
 
     @Test
@@ -56,7 +55,7 @@ class UserActionLogServiceUnitTest {
 
         userActionLogService.logAction(10L, "testAction");
 
-        // Убедимся, что действие было добавлено в actionLog с правильным временем
-        assertTrue(actionLog.containsValue("testAction"));
+        assertThat(actionLog.values())
+                .containsExactly("testAction");
     }
 }

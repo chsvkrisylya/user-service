@@ -1,5 +1,15 @@
 databaseChangeLog:
   - includeAll:
-      path: db.changelog/1.0
+      path: db.changelog/1.0/
   - includeAll:
       path: db.changelog/data/
+  - changeSet:
+      id: init-sequences
+      author: dimaeronin
+      changes:
+        - sql:
+            sql: >
+              CREATE SEQUENCE IF NOT EXISTS users_user_id_seq;
+              ALTER TABLE users ALTER COLUMN user_id SET DEFAULT nextval('users_user_id_seq');
+              SELECT setval('users_user_id_seq', COALESCE((SELECT MAX(user_id) FROM users), 1));
+            dbms: postgresql

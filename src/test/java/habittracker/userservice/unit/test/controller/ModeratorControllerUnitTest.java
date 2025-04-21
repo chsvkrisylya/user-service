@@ -9,14 +9,13 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.security.Principal;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -63,21 +62,23 @@ class ModeratorControllerUnitTest {
 
         List<User> response = moderatorController.getAllUsers();
 
-        assertEquals(2, response.size());
+        assertThat(response)
+                .isNotNull()
+                .hasSize(2);
 
-        User responseUser1 = response.get(0);
-        assertEquals(Long.valueOf(1L), responseUser1.getId());
-        assertEquals("testUser", responseUser1.getUsername());
-        assertEquals("test@example.com", responseUser1.getEmail());
-        assertEquals("User1", responseUser1.getName());
-        assertEquals("Address1", responseUser1.getAddress());
+        assertThat(response.get(0))
+                .hasFieldOrPropertyWithValue("id", 1L)
+                .hasFieldOrPropertyWithValue("username", "testUser")
+                .hasFieldOrPropertyWithValue("email", "test@example.com")
+                .hasFieldOrPropertyWithValue("name", "User1")
+                .hasFieldOrPropertyWithValue("address", "Address1");
 
-        User responseUser2 = response.get(1);
-        assertEquals(Long.valueOf(2L), responseUser2.getId());
-        assertEquals("testUser2", responseUser2.getUsername());
-        assertEquals("test2@example.com", responseUser2.getEmail());
-        assertEquals("User2", responseUser2.getName());
-        assertEquals("Address2", responseUser2.getAddress());
+        assertThat(response.get(1))
+                .hasFieldOrPropertyWithValue("id", 2L)
+                .hasFieldOrPropertyWithValue("username", "testUser2")
+                .hasFieldOrPropertyWithValue("email", "test2@example.com")
+                .hasFieldOrPropertyWithValue("name", "User2")
+                .hasFieldOrPropertyWithValue("address", "Address2");
 
         verify(userService).getAllUsers();
 
@@ -85,8 +86,9 @@ class ModeratorControllerUnitTest {
 
         List<User> nullResponse = moderatorController.getAllUsers();
 
-        assertNotNull(nullResponse);
-        assertTrue(nullResponse.isEmpty());
+        assertThat(nullResponse)
+                .isNotNull()
+                .isEmpty();
     }
 
     @Test
@@ -104,7 +106,10 @@ class ModeratorControllerUnitTest {
 
         ResponseEntity<String> response = moderatorController.blockUser(userIdToBlock, principal);
 
-        assertEquals(ResponseEntity.ok("User blocked"), response);
+        assertThat(response)
+                .isNotNull()
+                .extracting(ResponseEntity::getStatusCode, ResponseEntity::getBody)
+                .contains(HttpStatus.OK, "User blocked");
         verify(userService).banUser(userIdToBlock);
         verify(userActionLogService).logAction(moderatorId, "User " + userIdToBlock + " blocked");
     }
@@ -124,7 +129,10 @@ class ModeratorControllerUnitTest {
 
         ResponseEntity<String> response = moderatorController.unblockUser(userIdToUnblock, principal);
 
-        assertEquals(ResponseEntity.ok("User blocked"), response);
+        assertThat(response)
+                .isNotNull()
+                .extracting(ResponseEntity::getStatusCode, ResponseEntity::getBody)
+                .contains(HttpStatus.OK, "User blocked");
         verify(userService).unbanUser(userIdToUnblock);
         verify(userActionLogService).logAction(moderatorId, "User " + userIdToUnblock + " blocked");
     }

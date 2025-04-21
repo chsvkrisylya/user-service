@@ -1,6 +1,8 @@
 package habittracker.userservice.audit;
 
 import habittracker.userservice.model.User;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
@@ -32,11 +34,11 @@ public class UserActionLog {
 
     @OneToOne
     @JoinColumn(name = "user_id", nullable = false)
-//    @PrimaryKeyJoinColumn(name = "user_id")
     private User user;
 
-    @Column(nullable = false)
-    @ElementCollection
-    @MapKeyColumn(name = "action_time")
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_action_entries", joinColumns = @JoinColumn(name = "log_id"))
+    @MapKeyColumn(name = "action_time", columnDefinition = "TIMESTAMP")
+    @Column(name = "action_text", columnDefinition = "TEXT")
     private Map<LocalDateTime, String> actions = new LinkedHashMap<>();
 }

@@ -45,6 +45,8 @@ public class MainInfoServiceImp implements ActuatorService<MainInfo> {
             fixedRateString = "${delete.fixed.rate}")
     public void deleteInfo() {
         List<MainInfo> mainInfoList = getInfo(this.seconds);
-        mainInfoRepository.deleteAll(mainInfoList);
+        if (!mainInfoList.isEmpty()) {
+            mainInfoRepository.deleteAll(mainInfoList);
+        }
     }
 }

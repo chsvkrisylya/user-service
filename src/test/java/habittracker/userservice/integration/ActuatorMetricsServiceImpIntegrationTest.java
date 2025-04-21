@@ -7,7 +7,6 @@ import habittracker.userservice.actuator.entity.Metrics;
 import habittracker.userservice.actuator.repository.MetricsRepository;
 import habittracker.userservice.actuator.service.MetricsServiceImp;
 import io.github.cdimascio.dotenv.Dotenv;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -30,6 +30,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -40,9 +42,20 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(classes = UserServiceApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@ActiveProfiles("dev")
+@ActiveProfiles("local")
 @Testcontainers
 public class ActuatorMetricsServiceImpIntegrationTest {
+
+    static {
+        // Устанавливаем TCP-подключение к Docker
+        System.setProperty("DOCKER_HOST", "tcp://localhost:2375");
+        System.setProperty("testcontainers.docker.client.strategy",
+                "org.testcontainers.dockerclient.EnvironmentAndSystemPropertyClientProviderStrategy");
+        System.setProperty("org.slf4j.simpleLogger.defaultLogLevel", "debug"); // Включаем подробные логи
+
+        // Инициализация DockerClient
+        DockerClientFactory.instance().client();
+    }
 
     // подготовка контейнеров
     @Container
@@ -72,11 +85,11 @@ public class ActuatorMetricsServiceImpIntegrationTest {
 
     @BeforeAll // подгружаем переменную среду перед каждым тестом
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
-                .filename(".env.dev")
+                .filename(".env.local")
                 .load();
 
         dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
@@ -159,7 +172,7 @@ public class ActuatorMetricsServiceImpIntegrationTest {
 
         List<Metrics> metrics = metricsRepository.findAllWithCreatedAtBefore(timestamp);
 
-        Assertions.assertEquals(2, metrics.size());
+        assertThat(metrics).hasSize(2);
     }
 
     @Test
@@ -172,7 +185,7 @@ public class ActuatorMetricsServiceImpIntegrationTest {
 
         List<Metrics> result = metricsService.getInfo(seconds);
 
-        Assertions.assertEquals(0, result.size());
+        assertThat(result).isEmpty();
     }
 
     @Test
@@ -185,7 +198,7 @@ public class ActuatorMetricsServiceImpIntegrationTest {
 
         List<Metrics> result = metricsService.getInfo(seconds);
 
-        Assertions.assertEquals(0, result.size());
+        assertThat(result).isEmpty();
     }
 
     @Test
@@ -194,10 +207,9 @@ public class ActuatorMetricsServiceImpIntegrationTest {
         LocalDateTime timestamp = LocalDateTime.now().minusSeconds(60L);
         when(metricsRepository.findAllWithCreatedAtBefore(timestamp)).thenThrow(new RuntimeException("Database error"));
 
-        Exception exception = Assertions.assertThrows(RuntimeException.class, () ->
-                metricsRepository.findAllWithCreatedAtBefore(timestamp));
-
-        Assertions.assertEquals("Database error", exception.getMessage());
+        assertThatThrownBy(() -> metricsRepository.findAllWithCreatedAtBefore(timestamp))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("Database error");
     }
 
     @Test
@@ -244,7 +256,8 @@ public class ActuatorMetricsServiceImpIntegrationTest {
     @Test
     @DisplayName("Integration MetricsServiceImpl Test: .testDelete() before seconds property")
     void testDeleteBeforeSecondsPropertyTest() {
-        Assertions.assertNotNull(seconds);
-        Assertions.assertTrue(seconds > 0);
+        assertThat(seconds)
+                .isNotNull()
+                .isGreaterThan(0);
     }
 }

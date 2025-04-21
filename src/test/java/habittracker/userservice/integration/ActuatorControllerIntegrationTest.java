@@ -4,7 +4,6 @@ import habittracker.userservice.UserServiceApplication;
 import habittracker.userservice.actuator.controller.ActuatorController;
 import habittracker.userservice.actuator.dto.ServiceInfoResponse;
 import io.github.cdimascio.dotenv.Dotenv;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.client.RestTemplate;
+import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -23,6 +23,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.io.File;
 import java.lang.reflect.Field;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Fail.fail;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -30,9 +32,20 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest(classes = UserServiceApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("dev")
+@ActiveProfiles("local")
 @Testcontainers
 public class ActuatorControllerIntegrationTest {
+
+    static {
+        // Устанавливаем TCP-подключение к Docker
+        System.setProperty("DOCKER_HOST", "tcp://localhost:2375");
+        System.setProperty("testcontainers.docker.client.strategy",
+                "org.testcontainers.dockerclient.EnvironmentAndSystemPropertyClientProviderStrategy");
+        System.setProperty("org.slf4j.simpleLogger.defaultLogLevel", "debug"); // Включаем подробные логи
+
+        // Инициализация DockerClient
+        DockerClientFactory.instance().client();
+    }
 
     // пред-установка для тестов
     @Container
@@ -62,11 +75,11 @@ public class ActuatorControllerIntegrationTest {
 
     @BeforeAll // подгружаем переменную среду перед каждым тестом
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
-                .filename(".env.dev")
+                .filename(".env.local")
                 .load();
 
         dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
@@ -76,7 +89,7 @@ public class ActuatorControllerIntegrationTest {
     private ActuatorController controller;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         controller = new ActuatorController();
     }
 
@@ -104,11 +117,11 @@ public class ActuatorControllerIntegrationTest {
         }
 
         ServiceInfoResponse result = controller.getServiceInfo();
+        ResponseEntity<ServiceInfoResponse> expectedResponse = new ResponseEntity<>(
+                new ServiceInfoResponse(), HttpStatus.OK);
 
-        Assertions.assertNotNull(result);
-        Assertions.assertEquals(HttpStatus.OK, new ResponseEntity<>(new ServiceInfoResponse(), HttpStatus.OK)
-                .getStatusCode());
-        Assertions.assertNotEquals(null, result);
+        assertThat(result).isNotNull();
+        assertThat(expectedResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
     // интеграционное тестирование метода .getServiceInfo без указания uri
@@ -118,9 +131,9 @@ public class ActuatorControllerIntegrationTest {
         controller = new ActuatorController();
         try {
             controller.getServiceInfo();
-            Assertions.fail("Expected IllegalArgumentException");
+            fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException e) {
-            Assertions.assertEquals("URI is not absolute", e.getMessage());
+            assertThat(e.getMessage()).isEqualTo("URI is not absolute");
         }
     }
 }

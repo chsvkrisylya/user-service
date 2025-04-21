@@ -3,16 +3,16 @@ package habittracker.userservice.mapper;
 import habittracker.userservice.dto.habit.HabitDto;
 import habittracker.userservice.dto.habit.HabitEntityProjectionDto;
 import habittracker.userservice.dto.habit.response.CreationHabitResponse;
-import habittracker.userservice.dto.habit.response.ProgressionHabitResponse;
 import habittracker.userservice.dto.habit.response.DeleteHabitResponse;
 import habittracker.userservice.dto.habit.response.FilterHabitsResponse;
-import habittracker.userservice.dto.habit.response.UpdatedHabitResponse;
-import habittracker.userservice.dto.habit.response.ReminderHabitResponse;
-import habittracker.userservice.dto.habit.response.GetByIdHabitResponse;
 import habittracker.userservice.dto.habit.response.GetAllHabitsResponse;
-import habittracker.userservice.dto.habit.response.UpdateFullHabitResponse;
+import habittracker.userservice.dto.habit.response.GetByIdHabitResponse;
 import habittracker.userservice.dto.habit.response.HabitResponseStatus;
-import org.apache.http.HttpStatus;
+import habittracker.userservice.dto.habit.response.ProgressionHabitResponse;
+import habittracker.userservice.dto.habit.response.ReminderHabitResponse;
+import habittracker.userservice.dto.habit.response.UpdateFullHabitResponse;
+import habittracker.userservice.dto.habit.response.UpdatedHabitResponse;
+import org.springframework.http.HttpStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.springframework.data.domain.Page;
@@ -47,7 +47,7 @@ public interface UserHabitMapper {
     CreationHabitResponse mapToCreationHabitResponse(HabitDto responseBody);
 
     default HabitResponseStatus toHabitResponseStatus() {
-        return new HabitResponseStatus(HttpStatus.SC_OK, CREATION_SUCCESS_HABIT_DESCRIPTION);
+        return new HabitResponseStatus(HttpStatus.CREATED.value(), CREATION_SUCCESS_HABIT_DESCRIPTION);
     }
 
     @Mapping(target = "progress", source = "habitProgress")
@@ -55,7 +55,7 @@ public interface UserHabitMapper {
     ProgressionHabitResponse mapToProgressionHabitResponse(Double habitProgress);
 
     default HabitResponseStatus toProgressionResponseStatus() {
-        return new HabitResponseStatus(HttpStatus.SC_OK, PROGRESSION_SUCCESS_HABIT_DESCRIPTION);
+        return new HabitResponseStatus(HttpStatus.OK.value(), PROGRESSION_SUCCESS_HABIT_DESCRIPTION);
     }
 
     @Mapping(target = "habitName", source = "name")
@@ -64,7 +64,7 @@ public interface UserHabitMapper {
     UpdatedHabitResponse mapToUpdatedHabitResponse(HabitDto habitDto);
 
     default HabitResponseStatus toUpdatedHabitResponseStatus() {
-        return new HabitResponseStatus(HttpStatus.SC_OK, UPDATED_SUCCESS_HABIT_DESCRIPTION);
+        return new HabitResponseStatus(HttpStatus.OK.value(), UPDATED_SUCCESS_HABIT_DESCRIPTION);
     }
 
     @Mapping(target = "needsReminder", source = "needsReminder")
@@ -72,7 +72,7 @@ public interface UserHabitMapper {
     ReminderHabitResponse mapToReminderHabitResponse(Boolean needsReminder);
 
     default HabitResponseStatus toReminderStatusResponseStatus() {
-        return new HabitResponseStatus(HttpStatus.SC_OK, REMINDER_SUCCESS_HABIT_DESCRIPTION);
+        return new HabitResponseStatus(HttpStatus.OK.value(), REMINDER_SUCCESS_HABIT_DESCRIPTION);
     }
 
     @Mapping(target = "habit", source = "habitById")
@@ -80,7 +80,7 @@ public interface UserHabitMapper {
     GetByIdHabitResponse mapToGetByIdHabitResponse(HabitDto habitById);
 
     default HabitResponseStatus toGetByIdHabitResponseStatus() {
-        return new HabitResponseStatus(HttpStatus.SC_OK, GET_BY_ID_SUCCESS_HABIT_DESCRIPTION);
+        return new HabitResponseStatus(HttpStatus.OK.value(), GET_BY_ID_SUCCESS_HABIT_DESCRIPTION);
     }
 
     @Mapping(target = "id", source = "id")
@@ -93,7 +93,7 @@ public interface UserHabitMapper {
     List<GetAllHabitsResponse> mapToGetAllHabitsResponseList(List<HabitDto> allHabits);
 
     default HabitResponseStatus toGetAllHabitsResponse() {
-        return new HabitResponseStatus(HttpStatus.SC_OK, GET_ALL_HABITS_SUCCESS_DESCRIPTION);
+        return new HabitResponseStatus(HttpStatus.OK.value(), GET_ALL_HABITS_SUCCESS_DESCRIPTION);
     }
 
     @Mapping(target = "habitName", source = "name")
@@ -102,7 +102,7 @@ public interface UserHabitMapper {
     UpdateFullHabitResponse mapToUpdateFullHabitResponse(HabitDto responseBody);
 
     default HabitResponseStatus toUpdateFullHabitResponseStatus() {
-        return new HabitResponseStatus(HttpStatus.SC_OK, UPDATE_ALL_HABITS_SUCCESS_DESCRIPTION);
+        return new HabitResponseStatus(HttpStatus.OK.value(), UPDATE_ALL_HABITS_SUCCESS_DESCRIPTION);
     }
 
     @Mapping(target = "habitId", source = "habitId")
@@ -110,7 +110,7 @@ public interface UserHabitMapper {
     DeleteHabitResponse mapToDeleteHabitResponse(Long habitId);
 
     default HabitResponseStatus toDeleteHabitResponseStatus() {
-        return new HabitResponseStatus(HttpStatus.SC_NO_CONTENT, DELETE_HABITS_SUCCESS_DESCRIPTION);
+        return new HabitResponseStatus(HttpStatus.NO_CONTENT.value(), DELETE_HABITS_SUCCESS_DESCRIPTION);
     }
 
     @Mapping(target = "habits", expression = "java(toHabitDtoList(habits.getContent()))")
@@ -124,7 +124,6 @@ public interface UserHabitMapper {
     }
 
     default HabitResponseStatus toFilterResponseStatus() {
-        return new HabitResponseStatus(HttpStatus.SC_OK, FILTER_HABITS_SUCCESS_DESCRIPTION);
+        return new HabitResponseStatus(HttpStatus.OK.value(), FILTER_HABITS_SUCCESS_DESCRIPTION);
     }
-
 }

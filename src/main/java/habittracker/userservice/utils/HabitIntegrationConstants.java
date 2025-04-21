@@ -14,5 +14,6 @@ public class HabitIntegrationConstants {
     public static final String UPDATE_ALL_HABITS_SUCCESS_DESCRIPTION = "Привычка успешно обновлена полностью";
     public static final String DELETE_HABITS_SUCCESS_DESCRIPTION = "Привычка успешно удалена";
     public static final String FILTER_HABITS_SUCCESS_DESCRIPTION = "Привычки успешно отфильтрованы";
+    public static final String GET_USERS_BY_HABITS_ID_DESCRIPTION = "Пользователи по привычке найдены успешно";
 
 }
