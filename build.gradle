@@ -169,6 +169,31 @@ jacocoTestCoverageVerification {
     }
 }
 
+test {
+    // Определяем, какой .env файл использовать через переменную окружения ENV (по умолчанию test)
+    def envFile = System.getenv('ENV') ?: 'test'
+    def dotenvFilePath = ".env.${envFile}"
+
+    doFirst {
+        // Проверяем, существует ли файл
+        def file = new File(dotenvFilePath)
+        if (!file.exists()) {
+            throw new GradleException("Environment file ${dotenvFilePath} not found")
+        }
+
+        // Читаем файл .env
+        file.readLines().each { line ->
+            // Пропускаем пустые строки и комментарии
+            if (line.trim() && !line.startsWith('#')) {
+                def (key, value) = line.split('=', 2)
+                // Добавляем переменную в окружение тестов
+                environment key.trim(), value.trim()
+            }
+        }
+    }
+    useJUnitPlatform()
+}
+
 sonar {
     properties {
         property "sonar.projectKey", System.getenv("SONAR_PROJECT_KEY")
