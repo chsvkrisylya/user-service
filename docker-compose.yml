@@ -23,7 +23,6 @@ services:
     image: postgres:16
     restart: always
     environment:
-      SPRING_PROFILES_ACTIVE: dev
       POSTGRES_USER: ${USER_SERVICE_DB_USER}
       POSTGRES_PASSWORD: ${USER_SERVICE_DB_PASSWORD}
       POSTGRES_DB: ${USER_SERVICE_DB_NAME}
@@ -51,7 +50,6 @@ services:
     image: postgres:16
     restart: always
     environment:
-      SPRING_PROFILES_ACTIVE: dev
       POSTGRES_USER: ${USER_SERVICE_METRICS_DB_USER}
       POSTGRES_PASSWORD: ${USER_SERVICE_METRICS_DB_PASSWORD}
       POSTGRES_DB: ${USER_SERVICE_METRICS_DB_NAME}
