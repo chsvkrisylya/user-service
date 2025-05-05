@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   user-service:
     build: .
@@ -8,9 +6,9 @@ services:
       - .env
     environment:
       SPRING_PROFILES_ACTIVE: dev
-      SPRING_DATASOURCE_URL: jdbc:postgresql://user-service-db:${USER_SERVICE_DB_PORT}/${USER_SERVICE_DB_NAME}
-      SPRING_DATASOURCE_USERNAME: ${USER_SERVICE_DB_USER}
-      SPRING_DATASOURCE_PASSWORD: ${USER_SERVICE_DB_PASSWORD}
+      USER_SERVICE_DB_PORT: ${USER_SERVICE_DB_PORT}
+      USER_SERVICE_METRICS_DB_PORT: ${USER_SERVICE_METRICS_DB_PORT}
+      ACTUATOR_HOST: user-service
     depends_on:
       user-service-db:
         condition: service_healthy
@@ -23,10 +21,9 @@ services:
 
   user-service-db:
     image: postgres:16
-    container_name: user-service-db
     restart: always
     environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+      SPRING_PROFILES_ACTIVE: dev
       POSTGRES_USER: ${USER_SERVICE_DB_USER}
       POSTGRES_PASSWORD: ${USER_SERVICE_DB_PASSWORD}
       POSTGRES_DB: ${USER_SERVICE_DB_NAME}
@@ -52,10 +49,9 @@ services:
 
   user-service-metrics-db:
     image: postgres:16
-    container_name: user-service-metrics-db
     restart: always
     environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+      SPRING_PROFILES_ACTIVE: dev
       POSTGRES_USER: ${USER_SERVICE_METRICS_DB_USER}
       POSTGRES_PASSWORD: ${USER_SERVICE_METRICS_DB_PASSWORD}
       POSTGRES_DB: ${USER_SERVICE_METRICS_DB_NAME}
