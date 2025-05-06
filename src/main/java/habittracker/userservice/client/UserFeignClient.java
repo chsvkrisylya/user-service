@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import java.util.List;
 //58084
 //@RequestMapping
-@FeignClient(name = "habit-service", url = "${habit-service.ribbon.listOfServers}")
+@FeignClient(name = "habit-service")
 public interface UserFeignClient {
 
     @PostMapping
