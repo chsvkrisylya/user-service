@@ -35,7 +35,7 @@ public class NotificationListener {
      *
      * @param message сообщение для обработки
      */
-    private void processMessage(String message) {
+    public void processMessage(String message) {
         // Логика обработки сообщения
         LOGGER.debug("Processing message: {}", message);
         // Example: бизнес-логика

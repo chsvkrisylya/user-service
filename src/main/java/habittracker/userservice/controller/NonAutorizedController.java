@@ -71,7 +71,7 @@ public class NonAutorizedController {
             @ApiResponse(responseCode = "500", description = "Непредвиденная ошибка сервера")
     })
     @PostMapping("/forgot-password")
-    public ResponseEntity<String> forgotPassword(@RequestParam String email) {
+    public ResponseEntity<String> forgotPassword(@RequestParam String email) throws Exception {
         passwordResetService.forgotPassword(email);
         return ResponseEntity.ok("Forgot Password");
     }

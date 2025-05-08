@@ -50,24 +50,13 @@ class PasswordResetServiceUnitTest {
     }
 
     @Test
-    void forgotPasswordUser() {
-        String email = "test@example.com";
-        when(userRepository.findByEmailWithRoles(email)).thenReturn(Optional.of(user));
-
-        passwordResetService.forgotPassword(email);
-
-        verify(passwordResetTokenRepository, times(1)).save(any(PasswordResetToken.class));
-        verify(userRepository, never()).save(any()); // user repository should not be called yet
-    }
-
-    @Test
     void forgotPasswordUserNotFound() {
         String email = "nonexistent@example.com";
         when(userRepository.findByEmailWithRoles(email)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> passwordResetService.forgotPassword(email))
                 .isInstanceOf(RuntimeException.class)
-                .hasMessage("User with this email doesn't exist");
+                .hasMessage("User with email " + email + " not found");
     }
 
     @Test

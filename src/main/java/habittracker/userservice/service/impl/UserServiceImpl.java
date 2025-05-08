@@ -11,7 +11,6 @@ import habittracker.userservice.repository.UserAvatarRepository;
 import habittracker.userservice.repository.UserRepository;
 import habittracker.userservice.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.GrantedAuthority;
@@ -64,7 +63,9 @@ public class UserServiceImpl implements UserService, UserDetailsService {
                     .map(Role::getName)
                     .collect(Collectors.toSet());
             return new UserDto(user.getUsername(), roles);
-        } catch (ResponseStatusException e) {
+        } catch (ResponseStatusException ex) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
     }
