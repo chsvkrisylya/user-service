@@ -6,28 +6,29 @@ import habittracker.userservice.controller.UserHabitController;
 import habittracker.userservice.dto.habit.HabitCategoryDto;
 import habittracker.userservice.dto.habit.HabitDto;
 import habittracker.userservice.dto.habit.HabitEntityProjectionDto;
+import habittracker.userservice.dto.habit.HabitStatusDto;
+import habittracker.userservice.dto.habit.request.HabitFilterRequestDto;
 import habittracker.userservice.dto.habit.response.CreationHabitResponse;
 import habittracker.userservice.dto.habit.response.ProgressionHabitResponse;
 import habittracker.userservice.dto.habit.response.ReminderHabitResponse;
-import habittracker.userservice.mapper.UserHabitMapper;
-import habittracker.userservice.service.HabitIntegrationService;
 import habittracker.userservice.dto.habit.response.GetByIdHabitResponse;
 import habittracker.userservice.dto.habit.response.GetAllHabitsResponse;
 import habittracker.userservice.dto.habit.response.UpdateFullHabitResponse;
 import habittracker.userservice.dto.habit.response.FilterHabitsResponse;
-import habittracker.userservice.dto.habit.request.HabitFilterRequestDto;
+import habittracker.userservice.mapper.UserHabitMapper;
+import habittracker.userservice.service.HabitIntegrationService;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.boot.test.context.SpringBootTest;
-import habittracker.userservice.dto.habit.HabitStatusDto;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -37,11 +38,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.web.util.UriComponentsBuilder;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.junit.jupiter.api.Test;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDate;
 import java.util.Collections;
@@ -231,7 +231,8 @@ class UserHabitControllerIntegrationTest {
         String url = "http://localhost:" + port + HABIT_INTEGRATION_URL;
 
         ResponseEntity<List<GetAllHabitsResponse>> response = restTemplate.exchange(
-                url, HttpMethod.GET, null, new ParameterizedTypeReference<List<GetAllHabitsResponse>>() { });
+                url, HttpMethod.GET, null, new ParameterizedTypeReference<List<GetAllHabitsResponse>>() {
+                });
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
@@ -250,7 +251,8 @@ class UserHabitControllerIntegrationTest {
         String url = "http://localhost:" + port + HABIT_INTEGRATION_URL;
 
         ResponseEntity<List<GetAllHabitsResponse>> response = restTemplate.exchange(
-                url, HttpMethod.GET, null, new ParameterizedTypeReference<List<GetAllHabitsResponse>>() { });
+                url, HttpMethod.GET, null, new ParameterizedTypeReference<List<GetAllHabitsResponse>>() {
+                });
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
@@ -390,4 +392,3 @@ class UserHabitControllerIntegrationTest {
         return headers;
     }
 }
-

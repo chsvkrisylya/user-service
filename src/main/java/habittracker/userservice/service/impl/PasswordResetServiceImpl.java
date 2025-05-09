@@ -4,11 +4,15 @@ import habittracker.userservice.model.PasswordResetToken;
 import habittracker.userservice.model.User;
 import habittracker.userservice.repository.PasswordResetTokenRepository;
 import habittracker.userservice.repository.UserRepository;
+import habittracker.userservice.service.EmailService;
 import habittracker.userservice.service.PasswordResetService;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -16,31 +20,41 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
+@Transactional
 public class PasswordResetServiceImpl implements PasswordResetService {
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
     private static final Logger LOGGER = LoggerFactory.getLogger(PasswordResetServiceImpl.class);
+
+    @Value("${app.password-reset.base-url}")
+    private String baseResetUrl;
 
     @Autowired
     public PasswordResetServiceImpl(PasswordResetTokenRepository passwordResetTokenRepository,
-                                    UserRepository userRepository, @Lazy PasswordEncoder passwordEncoder) {
+                                    UserRepository userRepository, @Lazy PasswordEncoder passwordEncoder,
+                                    EmailService emailService) {
         this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     @Override
-    public void forgotPassword(String email) {
+    public void forgotPassword(String email) throws Exception {
         User user = userRepository.findByEmailWithRoles(email)
-                .orElseThrow(() -> new RuntimeException("User with this email doesn't exist"));
+                .orElseThrow(() -> new RuntimeException("User with email " + email + " not found"));
+
+        // Удаляем старые токены
+        passwordResetTokenRepository.deleteByUser(user);
 
         String token = UUID.randomUUID().toString();
         PasswordResetToken resetToken = new PasswordResetToken(token, user);
         passwordResetTokenRepository.save(resetToken);
-        // TODO Реализловать логику отпраки email
-//        String resetUrl = "http://localhost:8080/api/auth/reset-password?token=" + token;
-        LOGGER.info("Password reset link sent to {}", email);
+
+        String resetUrl = baseResetUrl + "/reset-password?token=" + token;
+        sendPasswordResetEmail(user.getEmail(), resetUrl);
     }
 
     @Override
@@ -60,5 +74,15 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
         // Логирование успешного сброса пароля
         LOGGER.info("Password reset successfully for user {}", user.getEmail());
+    }
+
+    @Override
+    public void sendPasswordResetEmail(String to, String resetUrl) throws Exception {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("Password Reset Request");
+        message.setText("To reset your password, click the link below:\n" + resetUrl);
+
+        emailService.sendEmail(message);
     }
 }

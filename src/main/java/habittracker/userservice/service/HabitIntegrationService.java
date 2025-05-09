@@ -1,8 +1,8 @@
 package habittracker.userservice.service;
 
-import habittracker.userservice.dto.habit.RequestFromUserServiceDto;
 import habittracker.userservice.dto.habit.HabitDto;
 import habittracker.userservice.dto.habit.HabitEntityProjectionDto;
+import habittracker.userservice.dto.habit.RequestFromUserServiceDto;
 import habittracker.userservice.dto.habit.UsersByHabitsDto;
 import habittracker.userservice.dto.habit.request.HabitFilterRequestDto;
 import org.springframework.data.domain.Page;

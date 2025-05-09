@@ -16,12 +16,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -309,26 +310,26 @@ class UserServiceUnitTest {
                 .hasMessage("User not found");
     }
 
-@Test
-void uploadAvatarSuccessfully() throws IOException {
-    MultipartFile mockFile = mock(MultipartFile.class);
+    @Test
+    void uploadAvatarSuccessfully() throws IOException {
+        MultipartFile mockFile = mock(MultipartFile.class);
 
-    when(mockFile.getContentType()).thenReturn("image/png");
-    when(mockFile.getBytes()).thenReturn(new byte[]{1, 2, 3});
-    when(userRepository.findByName(testUser.getUsername())).thenReturn(testUser);
-    when(userAvatarRepository.findByUserId(testUser.getId())).thenReturn(null);
+        when(mockFile.getContentType()).thenReturn("image/png");
+        when(mockFile.getBytes()).thenReturn(new byte[]{1, 2, 3});
+        when(userRepository.findByName(testUser.getUsername())).thenReturn(testUser);
+        when(userAvatarRepository.findByUserId(testUser.getId())).thenReturn(null);
 
-    when(userAvatarRepository.save(any(UserAvatar.class)))
-            .thenAnswer(invocation -> {
-                UserAvatar avatar = invocation.getArgument(0);
-                avatar.setId("test-avatar-id");
-                return avatar;
-            });
+        when(userAvatarRepository.save(any(UserAvatar.class)))
+                .thenAnswer(invocation -> {
+                    UserAvatar avatar = invocation.getArgument(0);
+                    avatar.setId("test-avatar-id");
+                    return avatar;
+                });
 
-    String avatarId = userService.uploadAvatar(testUser.getUsername(), mockFile);
+        String avatarId = userService.uploadAvatar(testUser.getUsername(), mockFile);
 
-    assertThat(avatarId).isEqualTo("test-avatar-id");
-    verify(userAvatarRepository, times(1)).save(any(UserAvatar.class));
+        assertThat(avatarId).isEqualTo("test-avatar-id");
+        verify(userAvatarRepository, times(1)).save(any(UserAvatar.class));
     }
 
     @Test
@@ -349,6 +350,22 @@ void uploadAvatarSuccessfully() throws IOException {
     }
 
     @Test
+    void verifyCredentialsWhenPasswordIsInvalid() {
+        String username = testUser.getUsername();
+        String rawPassword = "wrongPassword";
+        String encodedPassword = testUser.getPassword();
+
+        when(userRepository.findByName(username)).thenReturn(testUser);
+        when(passwordEncoder.matches(rawPassword, encodedPassword)).thenReturn(false);
+
+        assertThatThrownBy(() ->
+                userService.verifyCredentials(testUser.getUsername(), rawPassword))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasFieldOrPropertyWithValue("status", HttpStatus.UNAUTHORIZED);
+        verify(passwordEncoder).matches(rawPassword, encodedPassword);
+    }
+
+    @Test
     void verifyCredentialsUserNotFound() {
         //Given
         String username = "someUser";
@@ -361,8 +378,9 @@ void uploadAvatarSuccessfully() throws IOException {
         try {
             userService.verifyCredentials(username, somePassword);
             fail("ResponseStatusException was not thrown");
-        } catch (NullPointerException e) {
-            assertThat(e).isInstanceOf(NullPointerException.class);
+        } catch (ResponseStatusException e) {
+            assertThat(e).isInstanceOf(ResponseStatusException.class);
+            assertThat(e).hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND);
         }
     }
 

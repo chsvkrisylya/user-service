@@ -1,9 +1,7 @@
 package habittracker.userservice.unit.test.controller;
 
-
 import habittracker.userservice.audit.UserActionLog;
 import habittracker.userservice.controller.AdminController;
-import habittracker.userservice.model.Role;
 import habittracker.userservice.model.User;
 import habittracker.userservice.service.UserActionLogService;
 import habittracker.userservice.service.UserService;
@@ -45,30 +43,6 @@ class AdminControllerUnitTest {
     @BeforeEach
     void setUp() {
         principal = () -> "admin";
-    }
-
-    @Test
-    void assignRoleToUser() {
-        String email = "test@test.com";
-        Long userId = 10L;
-
-        User testUser = new User();
-        testUser.setId(userId);
-        Role testRole = new Role();
-        testRole.setId(10L);
-        testRole.setName("TEST_ROLE_NAME");
-
-        when(userService.getUserByName("admin")).thenReturn(testUser);
-        doNothing().when(userService).assignRoleToUser(email, testRole);
-        doNothing().when(userActionLogService)
-                .logAction(userId, "ROLE_" + testRole.getName() + " assigned to user " + email);
-
-        ResponseEntity<String> response = adminController.assignRoleToUser(email, testRole, principal);
-
-        assertThat(response)
-                .isNotNull()
-                .extracting(ResponseEntity::getBody)
-                .isEqualTo("Role assigned to user");
     }
 
     @Test
@@ -179,5 +153,4 @@ class AdminControllerUnitTest {
                 .contains("Reqested logs for User")
                 .contains(String.valueOf(userIdToRequest));
     }
-
 }

@@ -46,3 +46,12 @@ CREATE TABLE IF NOT EXISTS user_action_entries (
     action_text TEXT,
     FOREIGN KEY (log_id) REFERENCES user_action_logs(log_id)
     );
+
+-- Таблица ресет-токенов
+CREATE TABLE password_reset_token (
+    id          BIGSERIAL PRIMARY KEY,
+    token       VARCHAR(255) NOT NULL UNIQUE,
+    expiry_date TIMESTAMP    NOT NULL,
+    user_id     BIGINT       NOT NULL,
+    CONSTRAINT fk_password_reset_token_user FOREIGN KEY (user_id) REFERENCES users (id)
+);

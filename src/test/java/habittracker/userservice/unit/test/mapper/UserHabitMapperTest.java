@@ -15,10 +15,13 @@ import habittracker.userservice.dto.habit.response.ReminderHabitResponse;
 import habittracker.userservice.dto.habit.response.UpdateFullHabitResponse;
 import habittracker.userservice.dto.habit.response.UpdatedHabitResponse;
 import habittracker.userservice.mapper.UserHabitMapper;
+
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat; // Используем статический импорт
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

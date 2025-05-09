@@ -1,6 +1,7 @@
 package habittracker.userservice.controller;
 
 import habittracker.userservice.model.Role;
+import habittracker.userservice.service.RoleService;
 import habittracker.userservice.service.UserActionLogService;
 import habittracker.userservice.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,12 +30,15 @@ import java.util.Map;
 @RequestMapping("/admin")
 public class AdminController {
     private final UserService userService;
+    private final RoleService roleService;
     private final UserActionLogService userActionLogService;
     private static final String USER = "User ";
 
     @Autowired
-    public AdminController(UserService userService, UserActionLogService userActionLogService) {
+    public AdminController(UserService userService, RoleService roleService,
+                           UserActionLogService userActionLogService) {
         this.userService = userService;
+        this.roleService = roleService;
         this.userActionLogService = userActionLogService;
     }
 
@@ -54,8 +58,9 @@ public class AdminController {
             @ApiResponse(responseCode = "500", description = "Непредвиденная ошибка сервера")
     })
     @PostMapping("/assign-role")
-    public ResponseEntity<String> assignRoleToUser(@RequestParam String email, @RequestParam Role role,
+    public ResponseEntity<String> assignRoleToUser(@RequestParam String email, @RequestParam String roleName,
                                                    Principal principal) {
+        Role role = roleService.getRoleByName(roleName);
         userService.assignRoleToUser(email, role);
         userActionLogService.logAction(userService.getUserByName(principal.getName()).getId(),
                 "ROLE_" + role.getName() + " assigned to user " + email);
@@ -107,7 +112,7 @@ public class AdminController {
         return ResponseEntity.ok("User unblocked");
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(description = "Метод получения логов пользователя админом")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Успешное удаление пользователя"),

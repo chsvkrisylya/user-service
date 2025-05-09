@@ -1,6 +1,10 @@
 server:
   port: ${USER_SERVICE_SERVER_PORT}
 
+habit-service:
+  ribbon:
+    listOfServers: localhost:${HABIT_SERVICE_PORT}/api/habits
+
 spring:
   application:
     name: user-service

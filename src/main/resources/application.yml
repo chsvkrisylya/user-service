@@ -16,6 +16,23 @@ spring:
       url: jdbc:postgresql://${POSTGRES_HOST}:${USER_SERVICE_METRICS_DB_PORT}/${USER_SERVICE_METRICS_DB_NAME}
       username: ${USER_SERVICE_METRICS_DB_USER}
       password: ${USER_SERVICE_METRICS_DB_PASSWORD}
+  mail:
+    host: localhost
+    port: 3025  # Стандартный порт для тестовых SMTP (GreenMail)
+    username: test@yourdomain.test
+    password: testpassword
+    test-connection: false
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+app:
+  password-reset:
+    base-url: http://localhost:8189/api/auth  # Базовый URL для ссылок сброса
+    token-expiry-hours: 24                    # Срок действия токена в часах
 
   jpa:
     hibernate:
@@ -46,6 +63,10 @@ aws:
 jwt:
   expiration: 3600000
   secret: your-secret-key
+
+auth:
+  service:
+    url: http://localhost:8189
 
 eureka:
   client:
