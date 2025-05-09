@@ -3,7 +3,7 @@ services:
     build: .
     container_name: userService_app
     env_file:
-      - .env
+      - .env.dev
     environment:
       SPRING_PROFILES_ACTIVE: dev
       USER_SERVICE_DB_PORT: ${USER_SERVICE_DB_PORT}
