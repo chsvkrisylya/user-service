@@ -30,7 +30,7 @@ public class UserActionLogServiceImpl implements UserActionLogService {
     @Override
     @Transactional
     public void logAction(Long id, String action) {
-        User user = userRepository.findByIdWithRoles(id)
+        User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
 
         UserActionLog userActionLog = user.getUserActionLog();
