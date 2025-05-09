@@ -74,7 +74,7 @@ public class User implements UserDetails {
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @ToString.Exclude
-    private transient UserActionLog userActionLog;
+    private UserActionLog userActionLog;
 
     // Состояния аккаунта из UserDetails
     @Column(name = "account_non_expired")

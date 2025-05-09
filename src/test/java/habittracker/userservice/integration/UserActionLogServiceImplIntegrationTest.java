@@ -75,16 +75,21 @@ class UserActionLogServiceImplIntegrationTest {
 
     @Test
     void testLogAction() {
+
         User userTest = userService.addUser("testUsername", "testPassword", "emailTest@mail.com");
 
         userActionLogService.logAction(userTest.getId(), "Test");
 
-        UserActionLog actionLog = userActionLogRepository.findById(userTest.getId()).get();
+        User updatedUser = userRepository.findById(userTest.getId())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
+        assertThat(updatedUser.getUserActionLog()).isNotNull();
+
+        UserActionLog actionLog = updatedUser.getUserActionLog();
+
+        assertThat(actionLog.getActions()).isNotEmpty();
         LocalDateTime key = actionLog.getActions().keySet().iterator().next();
-
         assertThat(actionLog.getActions()).containsEntry(key, "Test");
-        assertThat(userTest.getUserActionLog()).isNotExactlyInstanceOf(UserActionLog.class);
     }
 
     @Test

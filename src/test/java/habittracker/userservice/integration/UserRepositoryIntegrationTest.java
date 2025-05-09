@@ -6,6 +6,7 @@ import habittracker.userservice.model.User;
 import habittracker.userservice.repository.RoleRepository;
 import habittracker.userservice.repository.UserRepository;
 import io.github.cdimascio.dotenv.Dotenv;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,9 @@ class UserRepositoryIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Autowired
     private RoleRepository roleRepository;
@@ -64,6 +68,7 @@ class UserRepositoryIntegrationTest {
     void setUp() {
         userRepository.deleteAll();
         roleRepository.deleteAll();
+        entityManager.createNativeQuery("ALTER SEQUENCE roles_role_id_seq RESTART WITH 1").executeUpdate();
     }
 
     @Test
