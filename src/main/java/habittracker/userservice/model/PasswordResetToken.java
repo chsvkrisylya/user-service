@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "password-reset-token")
+@Table(name = "password_reset_token")
 public class PasswordResetToken {
 
     @Id
@@ -34,7 +34,7 @@ public class PasswordResetToken {
     @JoinColumn(nullable = false, name = "user_id")
     private User user;  // Пользователь, для которого сгенерирован токен
 
-    @Column(nullable = false)
+    @Column(name = "expiry_date", nullable = false)
     private LocalDateTime expiryDate;  // Срок действия токена
 
     public boolean isExpired() {

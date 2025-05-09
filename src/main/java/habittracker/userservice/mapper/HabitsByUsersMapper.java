@@ -1,8 +1,8 @@
 package habittracker.userservice.mapper;
 
 import habittracker.userservice.dto.habit.UsersByHabitsDto;
-import habittracker.userservice.dto.habit.response.HabitResponseStatus;
 import habittracker.userservice.dto.habit.response.GetUsersByHabitsResponse;
+import habittracker.userservice.dto.habit.response.HabitResponseStatus;
 import org.apache.http.HttpStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

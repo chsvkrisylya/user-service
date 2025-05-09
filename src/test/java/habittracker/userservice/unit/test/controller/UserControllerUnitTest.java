@@ -15,9 +15,10 @@ import org.springframework.mock.web.MockMultipartFile;
 import java.io.IOException;
 import java.security.Principal;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.assertj.core.api.Assertions.assertThat;
+
 class UserControllerUnitTest {
 
     @InjectMocks

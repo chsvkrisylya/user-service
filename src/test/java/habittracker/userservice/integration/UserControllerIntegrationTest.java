@@ -10,7 +10,6 @@ import habittracker.userservice.repository.RoleRepository;
 import habittracker.userservice.repository.UserActionLogRepository;
 import habittracker.userservice.repository.UserAvatarRepository;
 import habittracker.userservice.repository.UserRepository;
-
 import io.github.cdimascio.dotenv.Dotenv;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,17 +27,15 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.testcontainers.DockerClientFactory;
+import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.containers.MongoDBContainer;
 
 import java.io.File;
-
 import java.security.Principal;
 import java.time.Duration;
 import java.time.LocalDateTime;

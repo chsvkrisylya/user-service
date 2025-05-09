@@ -1,8 +1,8 @@
 package habittracker.userservice.client;
 
-import habittracker.userservice.dto.habit.RequestFromUserServiceDto;
 import habittracker.userservice.dto.habit.HabitDto;
 import habittracker.userservice.dto.habit.HabitEntityProjectionDto;
+import habittracker.userservice.dto.habit.RequestFromUserServiceDto;
 import habittracker.userservice.dto.habit.UsersByHabitsDto;
 import habittracker.userservice.dto.habit.request.HabitFilterRequestDto;
 import jakarta.validation.Valid;
@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import java.util.List;
 //58084
 //@RequestMapping
-@FeignClient(name = "habit-service")
+@FeignClient(name = "habit-service", url = "${habit-service.ribbon.listOfServers}")
 public interface UserFeignClient {
 
     @PostMapping
