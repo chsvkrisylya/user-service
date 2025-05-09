@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.cdimascio.dotenv.Dotenv;
 
-import java.io.File;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Properties;
@@ -46,7 +45,7 @@ public class KafkaConfigIntegrationTest {
     @BeforeAll
     static void loadEnv() {
         String dotenvPath =
-                new File(System.getProperty("user.dir")).getParent();
+                System.getProperty("user.dir");
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)

@@ -114,6 +114,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         user.setPassword(passwordEncoder.encode(password));
         user.setEmail(email);
         userRepository.save(user);
+        userRepository.flush();
 
         UserActionLog userActionLog = new UserActionLog();
         userActionLog.setUser(user); // Теперь user имеет id

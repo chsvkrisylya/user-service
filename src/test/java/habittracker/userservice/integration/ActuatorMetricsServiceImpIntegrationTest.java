@@ -248,7 +248,7 @@ public class ActuatorMetricsServiceImpIntegrationTest {
         metricsService.deleteInfo();
 
         verify(metricsRepository).findAllWithCreatedAtBefore(any());
-        verify(metricsRepository).deleteAll(Collections.emptyList());
+        verify(metricsRepository, never()).deleteAll(any());
         verifyNoMoreInteractions(metricsRepository);
     }
 

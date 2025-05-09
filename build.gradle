@@ -292,6 +292,11 @@ task integrationTest(type: Test) {
     shouldRunAfter test
     include '**/integration/**'
 }
+
+tasks.named('integrationTest') {
+    dependsOn 'cleanIntegrationTest'
+    maxParallelForks = 3
+}
 // ---------------------------------------------------------------------
 
 // Глобальная задача для скачивания wait-for-it.sh

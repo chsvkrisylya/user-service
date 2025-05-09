@@ -13,13 +13,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -36,26 +35,27 @@ class UserActionLogServiceUnitTest {
 
     @Test
     void getUserActionLogFail() {
-        when(userRepository.findByIdWithRoles(10L)).thenReturn(Optional.empty());
-
         assertThatThrownBy(() -> userActionLogService.logAction(10L, "testAction"))
-                .isInstanceOf(EntityNotFoundException.class);
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("User not found with id: 10");
     }
 
     @Test
     void getUserActionLogSuccess() {
+
         User user = new User();
-        Map<LocalDateTime, String> actionLog = new HashMap<>();
-        UserActionLog userActionLog = new UserActionLog();
         user.setId(10L);
-        userActionLog.setActions(actionLog);
+
+        UserActionLog userActionLog = new UserActionLog();
+        userActionLog.setActions(new HashMap<>());
         user.setUserActionLog(userActionLog);
 
-        when(userRepository.findByIdWithRoles(10L)).thenReturn(Optional.of(user));
+        when(userRepository.findById(10L)).thenReturn(Optional.of(user));
+        when(userActionLogRepository.save(any(UserActionLog.class))).thenReturn(userActionLog);
 
         userActionLogService.logAction(10L, "testAction");
 
-        assertThat(actionLog.values())
+        assertThat(userActionLog.getActions().values())
                 .containsExactly("testAction");
     }
 }
