@@ -25,7 +25,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.File;
 import java.time.LocalDateTime;
 
 @SpringBootTest(classes = UserServiceApplication.class,
@@ -45,7 +44,7 @@ class UserActionLogServiceImplIntegrationTest {
 
     @BeforeAll // подгружаем переменную среду перед каждым тестом
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
+        String dotenvPath = System.getProperty("user.dir");
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)

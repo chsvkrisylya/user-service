@@ -43,7 +43,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.io.File;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
@@ -81,7 +80,7 @@ class UserHabitControllerIntegrationTest {
 
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
+        String dotenvPath = System.getProperty("user.dir");
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
