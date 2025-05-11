@@ -42,7 +42,7 @@ services:
           cpus: "0.5"
           memory: 256M
     env_file:
-      - .env.dev
+      - .env
     networks:
       - infrastructure_default
 
@@ -69,7 +69,7 @@ services:
           cpus: "0.5"
           memory: 256M
     env_file:
-      - .env.dev
+      - .env
     networks:
       - infrastructure_default
 
