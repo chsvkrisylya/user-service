@@ -3,9 +3,11 @@ variables:
   GRADLE_OPTS: "-Dorg.gradle.parallel=true -Dorg.gradle.workers.max=4"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
   GIT_CLEAN_FLAGS: -ffdx -e /.gradle
+  ENV: "dev"
 
 # Определение стадий пайплайна
 stages:
+  - env-sync
   - checkstyle
   - build
   - unit_test
@@ -19,7 +21,22 @@ before_script:
     curl -o scripts/wait-for-it.sh https://raw.githubusercontent.com/vishnubob/wait-for-it/master/wait-for-it.sh;
     fi
   - chmod +x scripts/wait-for-it.sh
-  - source .env.dev
+
+# Стадия синхронизации .env файлов
+env-sync:
+  stage: env-sync
+  script:
+    - if [ -z "$ENV" ]; then ENV="dev"; fi
+    - git clone https://ci-access:${INFRA_REPO_TOKEN}@gitlab.groviate.com/habit-tracker/infrastructure.git
+    - cd infrastructure
+    - chmod +x copy-env.sh
+    - ./copy-env.sh $ENV
+    - cd ..
+    - if [ ! -f ".env" ]; then echo "ERROR:.env file was not created!"; exit 1; fi
+  artifacts:
+    paths:
+      - .env
+    expire_in: 1 hour
 
 # Джоба для проверки стиля кода с использованием Checkstyle
 checkstyle:
@@ -46,7 +63,8 @@ build:
   script:
     - echo "Building project without skipping tests..."
     - |
-    - if [! gradle assemble --parallel]; then
+      source .env
+      if ! gradle assemble --parallel; then
       echo "На этапе Build, что-то пошло не так. Это нормальная часть рабочего процесса, посмотри внимательнее свой код, исправь и попробуй снова!"
       echo "Для того, чтобы посмотреть логи и артефакты джобы перейди по ссылке, найди свой merge_requests и в строке Pipeline кликни на крестик лкм,
       в появившемся окне кликни по названию джобы, там будет информация об ошибке http://185.180.231.44/alexeysapsay/habit-tracker/-/merge_requests"
@@ -79,6 +97,7 @@ unit_tests:
   script:
     - echo "Running Unit tests..."
     - |
+      source .env
       gradle test --tests "*UnitTest" --continue \
         --parallel 2>&1 | grep -v 'OpenJDK 64-Bit Server VM warning' || {
       echo "На этапе Unit test, что-то пошло не так. Это нормальная часть рабочего процесса, посмотри внимательнее свой код, исправь и попробуй снова!"
@@ -110,6 +129,7 @@ integration_tests:
   script:
     - echo "Running Integration tests..."
     - |
+      source .env
       gradle test --tests "*IntegrationTest" --continue \
         -x :test \
         --parallel || {
