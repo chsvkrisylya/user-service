@@ -65,7 +65,7 @@ public class KafkaConfigIntegrationTest {
                         -> "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT="
                            + "FALSE");
         registry.add("USER_SERVICE_ACTUATOR_PORT",
-                () -> "8085");
+                () -> "8086");
         registry.add("USER_SERVICE_SERVER_PORT",
                 () -> "57870");
         registry.add("habit-service.ribbon.listOfServers",
